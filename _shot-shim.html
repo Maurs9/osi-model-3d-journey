@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>shim</title>
+<script>
+// Suppress both first-visit surfaces, or a screenshot catches the welcome modal or the one-time
+// cinematic hint toast instead of the scene.
+try {
+  localStorage.setItem("osi-seen-welcome-v1","1");
+  localStorage.setItem("osi-cine-hint-v1","1");
+} catch(e){}
+// Two pins, both load-bearing for reproducibility. view=0 fixes the camera on the Cinematic preset
+// (applyView also suspends the Look arbiter), which is what every stored baseline was framed with —
+// dropping it silently recomposes every screenshot. motion=reduce turns moves into cuts, so a frame
+// captured at a given beat is not caught mid-transition.
+var h = location.hash || "#scn=http&beat=4&pause=1&view=0&motion=reduce";
+location.replace("/osi-model.html" + h);
+</script>

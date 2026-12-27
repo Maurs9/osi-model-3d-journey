@@ -644,7 +644,16 @@
   /* Welcome modal & keyboard hint flash */
   #welcomeModal .modal-content h2 { background: linear-gradient(90deg, var(--L7), var(--L5), var(--L3), var(--L1)); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: 24px; }
   #welcomeModal .modal-content { max-width: 640px; }
-  #kbdFlash { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); z-index: 11; background: rgba(8, 12, 30, 0.94); border: 1px solid var(--border-strong); border-radius: 10px; padding: 10px 16px; font-size: 12px; color: var(--text); display: flex; gap: 14px; align-items: center; animation: kbdFlashIn 300ms ease, kbdFlashOut 600ms ease 6000ms forwards; pointer-events: none; }
+  /* Keep the shortcut hint clear of the captions and inspector. */
+  @media (max-width: 1030px), (max-height: 680px) { #kbdFlash:not([hidden]) { display: none; } }
+  @media (min-width: 981px) and (max-width: 1480px) {
+    #appBar .mode-seg button { white-space: nowrap; padding-inline: 8px; }
+    #scenarioBar button { padding-inline: 5px; font-size: 11.5px; }
+    #scenarioBar { gap: 1px; }
+    #title small, #scenarioBar button .ic { display: none; }
+  }
+  #kbdFlash { position: fixed; top: 76px; height: fit-content; left: 50%; transform: translateX(-50%); z-index: 11; background: rgba(8, 12, 30, 0.94); border: 1px solid var(--border-strong); border-radius: 10px; padding: 10px 16px; font-size: 12px; color: var(--text); display: flex; gap: 14px; align-items: center; animation: kbdFlashIn 300ms ease, kbdFlashOut 600ms ease 6000ms forwards; pointer-events: none; }
+  #kbdFlash[hidden] { display: none; }
   #kbdFlash kbd { background: rgba(255,255,255,0.08); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-size: 11px; font-family: var(--font-mono); color: var(--text); }
   @keyframes kbdFlashIn { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
   @keyframes kbdFlashOut { from { opacity: 1; } to { opacity: 0; transform: translate(-50%, -10px); } }
@@ -1093,6 +1102,35 @@
   }
   /* Print sheet is hidden on-screen but populated and shown for @media print */
   #printSheet { display: none; }
+  #visualTools { position:fixed; z-index:15; top:calc(var(--bar-edge, 52px) + 10px); left:68px; display:flex; gap:5px; align-items:center; }
+  #appBar[hidden] ~ #visualTools, body:is(.text-only,.theater,.diagram-open) #visualTools,
+  body.diagram-open :is(#appBar,#iconRail,#layerNav,#inspector,#stateChips,#hud,#browserOverlay,#lessonCard,#sandboxPanel,#kbdFlash),
+  body.diagram-open #scene ~ .toast { visibility:hidden; pointer-events:none; }
+  #visualTools button, #visualDiagram button { display:flex; align-items:center; justify-content:center; gap:7px; color:#e4eeff; border:1px solid #759bce55; background:#0c172dF5; border-radius:11px; padding:9px 13px; font:600 13px/1.2 system-ui,sans-serif; cursor:pointer; }
+  #visualTools button:hover, #visualDiagram button:hover, #visualTools [aria-pressed=true], #visualDiagram [aria-pressed=true] { border-color:#38bdf8; color:#9feaff; background:#153455; }
+  #visualTools .ic, #visualDiagram small { color:#67e8f9; }
+  #visualMenu { position:absolute; top:calc(100% + 6px); left:0; width:min(316px,92vw); max-height:calc(100dvh - var(--bar-edge,52px) - 65px); overflow:auto; padding:6px; background:#081225f7; }
+  #visualMenu button { width:100%; justify-content:space-between; border-color:transparent; min-height:42px; }
+  #visualMenu small { color:#aabed8; }
+  #deviceTools, #explodeTools, #routeTools { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; }
+  #visualDiagram { position:fixed; width:100%; height:100%; max-height:none; max-width:none; color:var(--text); background:transparent; border:none; margin:0; padding:0; }
+  #visualDiagram::backdrop { background:transparent; }
+  .diagram-head { position:absolute; inset:max(20px,env(safe-area-inset-top)) 5% auto; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .diagram-head h2 { margin:5px 0; font-size:clamp(18px,3vw,30px); }
+  .diagram-head small { text-transform:uppercase; font-weight:700; letter-spacing:0.14em; }
+  #diagramClose { flex:none; }
+  .diagram-foot { position:absolute; bottom:max(22px,env(safe-area-inset-bottom)); width:min(660px,94%); left:50%; transform:translateX(-50%); text-align:center; padding:16px; }
+  #diagramInfo { font-size:14px; color:#d5e0ef; margin-top:12px; line-height:1.55; }
+  #routeTime { flex:1; min-width:60px; accent-color:#5eead4; }
+  @media(max-width:1024px) { #visualTools { left:12px; } }
+  @media(max-width:560px) {
+    #visualTools button, #visualDiagram button { padding:9px; font-size:12px; min-height:38px; }
+    #visualTools { max-width:calc(100vw - 18px); flex-wrap:wrap; }
+    #visualMenu button { min-height:44px; }
+    .diagram-foot { padding:10px; }
+    #diagramInfo { font-size:13px; }
+  }
+  @media print { #visualTools,#visualDiagram { display:none !important; } }
 </style>
 </head>
 <body>
@@ -1225,6 +1263,40 @@
 </aside>
 </header>
 
+<section id="visualTools" hidden aria-label="Visual modes">
+  <button id="visualToggle" aria-expanded="false" aria-controls="visualMenu">
+    <svg class="ic ic-sm" aria-hidden="true"><use href="#i-camera"/></svg>
+    <span id="visualName">Views</span><span aria-hidden="true">⌄</span>
+  </button>
+  <div id="visualMenu" class="panel" hidden>
+    <button data-visual="auto" aria-pressed="true">Journey<small>Automatic camera</small></button>
+    <button data-visual="cinema">Cinematic<small>Hide controls · F</small></button>
+    <button data-visual="xray">X-Ray<small>Inside each device</small></button>
+    <button data-visual="follow">Follow Packet<small>Track the payload</small></button>
+    <button data-visual="pov">First Person<small>Ride the signal</small></button>
+    <button data-visual="exploded">Exploded View<small>Inspect headers</small></button>
+    <button data-visual="globe">Globe<small>Compare routes</small></button>
+  </div>
+  <div id="deviceTools" hidden>
+    <button data-device="4">Laptop</button><button data-device="5">Router</button><button data-device="6">Server</button>
+  </div>
+  <button id="rideSignal" hidden>Jump to link →</button>
+</section>
+<dialog id="visualDiagram" aria-labelledby="diagramTitle">
+  <div class="diagram-head">
+    <div><small id="diagramKicker"></small><h2 id="diagramTitle"></h2></div>
+    <button id="diagramClose" autofocus>Back to journey ×</button>
+  </div>
+  <div class="diagram-foot panel">
+    <div id="explodeTools" role="group" aria-label="Select header"></div>
+    <div id="routeTools">
+      <button id="routePlay">Pause</button>
+      <input id="routeTime" type="range" min="0" max="1000" value="0" aria-label="Position on route">
+      <button id="routeSwitch">Other route</button>
+    </div>
+    <div id="diagramInfo" aria-live="polite"></div>
+  </div>
+</dialog>
 <nav id="iconRail" hidden aria-label="Quick actions">
   <button class="rail-btn" data-rail="menu" title="Menu" aria-label="Toggle menu panel" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
   <button class="rail-btn" data-rail="palette" title="Command palette (&#8984;K)" aria-label="Command palette"><svg class="ic" aria-hidden="true"><use href="#i-kbd"/></svg></button>
@@ -5533,7 +5605,7 @@ function startJourney(THREE, OrbitControls) {
   controls.target.set(0, 1.5, 1);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
-  controls.minDistance = 10;
+  controls.minDistance = 2.2;
   controls.maxDistance = 45;
   controls.minPolarAngle = 0.15;
   controls.maxPolarAngle = Math.PI * 0.48;
@@ -5707,11 +5779,11 @@ function startJourney(THREE, OrbitControls) {
     const GRADE = {
       uniforms: {
         tDiffuse: { value: null }, exposure: { value: 1.05 }, uTime: { value: 0 },
-        uVignette: { value: 0.36 }, uGrain: { value: 0.026 }, uAberration: { value: 0.45 }
+        uVignette: { value: 0.36 }, uGrain: { value: 0.026 }, uAberration: { value: 0.45 }, uTravel: { value: 0 }
       },
       vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
       fragmentShader: [
-        "uniform sampler2D tDiffuse; uniform float exposure, uTime, uVignette, uGrain, uAberration; varying vec2 vUv;",
+        "uniform sampler2D tDiffuse; uniform float exposure, uTime, uVignette, uGrain, uAberration, uTravel; varying vec2 vUv;",
         "vec3 aces(vec3 x){ float a=2.51,b=0.03,c=2.43,d=0.59,e=0.14; return clamp((x*(a*x+b))/(x*(c*x+d)+e),0.0,1.0); }",
         "float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }",
         "void main(){",
@@ -5722,6 +5794,10 @@ function startJourney(THREE, OrbitControls) {
         "  c.g = texture2D(tDiffuse, vUv).g;",
         "  c.b = texture2D(tDiffuse, vUv + d * ca).b;",
         "  float a = texture2D(tDiffuse, vUv).a;",
+        "  if(uTravel > 0.0){",
+        "    vec2 shift = d * smoothstep(0.16,0.68,length(d)) * uTravel;",
+        "    c = 0.55*c + 0.27*texture2D(tDiffuse,vUv-shift).rgb + 0.18*texture2D(tDiffuse,vUv-shift*2.0).rgb;",
+        "  }",
         "  c = aces(c * exposure);",
         "  c = pow(c, vec3(0.4545));",
         "  // Split toning — shadows lean teal, highlights lean warm: the graded look",
@@ -5922,14 +5998,14 @@ function startJourney(THREE, OrbitControls) {
         "float hash12(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }",
         "void main(){",
         "  vec3 d = normalize(vPos);",
-        "  float h = clamp(d.y * 1.35 + 0.06, -1.0, 1.0);",
+        "  float h = clamp(d.y * 1.35, -1.0, 1.0);",
         // Below the horizon the dome is flat horizon colour: that is where the floor dissolves to, so
         // the ground meets the sky without a line. Above it, a narrow lift at eye level — a wide
         // gradient just paints a bright wall behind the scene and flattens the frame.
         "  vec3 col = mix(uHorizon, uZenith, smoothstep(0.0, 0.34, max(h, 0.0)));",
         // One wide glow lobe centred behind the internet constellation (-Z), fading with elevation.
         "  float lobe = pow(max(0.0, -d.z), 3.0) * (1.0 - smoothstep(0.0, 0.45, abs(d.y)));",
-        "  col += uGlow * lobe * 0.34 * uGlowGain;",
+        "  col += uGlow * lobe * 0.30 * uGlowGain * smoothstep(0.0, 0.13, d.y);",
         // Dither by well under one 8-bit step so the gradient never bands on weak tiers.
         "  col += (hash12(gl_FragCoord.xy) - 0.5) * (1.0 / 255.0);",
         "  gl_FragColor = vec4(max(col, 0.0), 1.0);",
@@ -5985,7 +6061,7 @@ function startJourney(THREE, OrbitControls) {
     uSpecScale: { value: 0.55 }
   };
   const floorMat = new THREE.MeshStandardMaterial({
-    color: 0x02040b, roughness: 0.58, metalness: 0.25, envMapIntensity: ENV.floor, flatShading: true
+    color: 0x02040b, roughness: 0.76, metalness: 0.18, envMapIntensity: ENV.floor, flatShading: true
   });
   floorMat.onBeforeCompile = function (shader) {
     Object.assign(shader.uniforms, floorUniforms);
@@ -6033,7 +6109,7 @@ function startJourney(THREE, OrbitControls) {
       // Last, after fog and output encoding: that is exactly where the backdrop's raw colour lands,
       // on both the composer path and the direct one, so the two meet without a seam either way.
       .replace("#include <dithering_fragment>",
-        "#include <dithering_fragment>\n  gl_FragColor.rgb = mix(gl_FragColor.rgb, uHorizon, smoothstep(24.0, 64.0, floorR));");
+        "#include <dithering_fragment>\n  gl_FragColor.rgb = mix(gl_FragColor.rgb * 0.76, uHorizon, smoothstep(14.0, 46.0, floorR));");
   };
   floorMat.customProgramCacheKey = function () { return "osi-floor-stage"; };
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(180, 180), floorMat);
@@ -6115,6 +6191,13 @@ function startJourney(THREE, OrbitControls) {
     gaming: { title: "Game client", kind: "game", icon: 3, result: "World state updated" }
   };
 
+  let visualMode = "auto";
+  // A single time source drives the glyphs on the display and the physical key switches.
+  function typedAddress(key, frame) {
+    const url = SCENARIOS[key].url.replace(/^https?:\/\//, "");
+    return url.slice(0, Math.ceil(url.length * Math.max(0, frame - 6) / 9));
+  }
+
   function laptopScreenState(beat, localT, key, reduced) {
     const idle = !beat || beat.kind === "reset";
     const opening = !idle && beat.kind === "compose" && beat.side === "client" && beat.layer.n === 7;
@@ -6147,7 +6230,7 @@ function startJourney(THREE, OrbitControls) {
       ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
     };
     const icon = (i, x, y) => {
-      box(x, y, 42, 42, colors[i]);
+      ctx.fillStyle = colors[i]; roundRect(ctx,x,y,42,42,10); ctx.fill();
       if (i === 0) {
         ctx.strokeStyle = "#101932"; ctx.lineWidth = 2.5;
         ctx.beginPath(); ctx.arc(x + 21, y + 21, 13, 0, Math.PI * 2); ctx.stroke();
@@ -6170,7 +6253,9 @@ function startJourney(THREE, OrbitControls) {
     ctx.save();
     ctx.scale(ctx.canvas.width / 768, ctx.canvas.height / 480);
     ctx.textAlign = "left";
-    box(0, 0, 768, 480, "#101a35");
+    const desktop = ctx.createLinearGradient(0,0,768,480);
+    desktop.addColorStop(0,"#101a32"); desktop.addColorStop(0.55,"#284476"); desktop.addColorStop(1,"#122044");
+    box(0, 0, 768, 480, desktop);
     // The desktop wallpaper echoes the existing seven-color stack rather than introducing a theme.
     LAYERS.forEach((layer, i) => {
       ctx.globalAlpha = 0.12;
@@ -6209,12 +6294,21 @@ function startJourney(THREE, OrbitControls) {
     ctx.beginPath(); ctx.rect(40, 88, 684, 256); ctx.clip();
     if (app.kind === "web" || app.kind === "tls") {
       box(44, 94, 676, 33, "#0b1124");
-      text(scn.url.replace(/^https?:\/\//, ""), 57, 117, 18, "#c4d0e4");
+      const typed = typedAddress(model.key, model.frame);
+      text(typed, 57, 117, 18, "#c4d0e4");
+      if (model.frame < 16) box(59 + ctx.measureText(typed).width, 99, 2, 22, "#67e8f9");
       if (app.kind === "web") {
         text("OSI Explorer", 62, 180, 37, "#edf2fc", true);
         text(complete ? "One message. Seven layers." : "Requesting your page", 62, 217, 22, "#b8c4d4");
-        LAYERS.forEach((layer, i) => box(62, 238 + i * 12, 172 - i * 12, 7, complete ? hex(layer.color) : "#34415d"));
-        [274, 296, 318].forEach((y, i) => box(288, y, 344 - i * 52, 7, complete ? "#9aacc7" : "#34415d"));
+        text(complete ? "200 OK" : "GET /index.html", 62, 269, 26, complete ? "#34d399" : "#95cbff", true);
+        text("HTTPS   /   TCP   /   IPv4", 62, 307, 18, "#97aace");
+        // A miniature isometric stack tracks the layer being processed on this laptop.
+        LAYERS.slice().reverse().forEach((layer,i) => {
+          const y = 287-i*17;
+          ctx.beginPath(); ctx.moveTo(442,y); ctx.lineTo(553,y-30); ctx.lineTo(664,y); ctx.lineTo(553,y+30); ctx.closePath();
+          ctx.fillStyle = hex(layer.color); ctx.globalAlpha = complete || model.layer === layer.n ? 1 : 0.48;
+          ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = "#101930"; ctx.lineWidth = 3; ctx.stroke();
+        });
       } else {
         ctx.strokeStyle = complete ? "#34d399" : accent; ctx.lineWidth = 7;
         ctx.beginPath(); ctx.arc(114, 200, 25, Math.PI, 2 * Math.PI); ctx.stroke();
@@ -6471,56 +6565,154 @@ function startJourney(THREE, OrbitControls) {
     return mesh;
   }
 
+  // Small hardware parts share a draw call per assembly. Coordinates are local to the
+  // parent, including the circuit board which disappears together with its components.
+  const alloy = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.55,
+    roughness: 0.42, envMapIntensity: ENV.slit });
+  function fittings(parent, name, parts, geometry = new THREE.BoxGeometry()) {
+    const mesh = new THREE.InstancedMesh(geometry, alloy, parts.length);
+    const m = new THREE.Matrix4(), tint = new THREE.Color();
+    parts.forEach(([x,y,z,w,h,d,color], i) => {
+      mesh.setMatrixAt(i, m.makeScale(w,h,d).setPosition(x,y,z));
+      mesh.setColorAt(i, tint.setHex(color).convertSRGBToLinear());
+    });
+    mesh.name = name;
+    mesh.frustumCulled = false;
+    mesh.userData.noShadow = true;
+    parent.add(mesh);
+    return mesh;
+  }
+
+  function detail(parent, name, geometry, material, x,y,z) {
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = name;
+    mesh.position.set(x,y,z);
+    parent.add(mesh);
+    return mesh;
+  }
+
+  // Printed details are local textures, filtered at glancing angles and never repainted.
+  function printPanel(parent, name, width, height, x,y,z, paint) {
+    const c = document.createElement("canvas");
+    c.width = 768; c.height = Math.round(768 * height / width);
+    paint(c.getContext("2d"), c.width, c.height);
+    const map = sRGBTex(new THREE.CanvasTexture(c));
+    map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const mesh = detail(parent, name, new THREE.PlaneGeometry(width, height),
+      new THREE.MeshBasicMaterial({ map, toneMapped: false }), x,y,z);
+    mesh.userData.noShadow = true;
+    return mesh;
+  }
+
+  const rubber = new THREE.MeshStandardMaterial({color:0x070b12, roughness:0.81, envMapIntensity:ENV.vent});
+  const graphite = makeChassisMat(0x18202d);
+  const nickel = makeChassisMat(0x8396ae);
+
+  // The keycap has a flat top and a short sloping skirt. Only the top samples the legend.
+  function keycapGeometry() {
+    const geo = new THREE.BufferGeometry(), positions = [], uv = [], indices = [];
+    for (const [radius, y] of [[0.5,-0.025],[0.465,0.015],[0.42,0.025]]) {
+      const corners = [[-1,-0.79],[-0.79,-1],[0.79,-1],[1,-0.79],[1,0.79],[0.79,1],[-0.79,1],[-1,0.79]];
+      for (const [x,z] of corners) {
+        positions.push(x*radius,y,z*radius);
+        uv.push(0.035,0.035);
+      }
+    }
+    for (let i=0; i<8; i++) {
+      const j = (i+1)%8;
+      for (const k of [0,8]) indices.push(k+i,k+i+8,k+j, k+j,k+i+8,k+j+8);
+      positions.push(...positions.slice((16+i)*3,(17+i)*3));
+      uv.push(0.5+positions[positions.length-3],0.5-positions[positions.length-1]);
+      if (i>0 && i<7) indices.push(24,25+i,24+i);
+    }
+    geo.setIndex(indices);
+    geo.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+    geo.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));
+    geo.computeVertexNormals();
+    return geo;
+  }
+
   function makeLaptop(x, z) {
     const g = new THREE.Group();
-    const bodyMat = makeChassisMat(0x1e293b);
+    const bodyMat = makeChassisMat(0x41536d);
     const base = new THREE.Mesh(roundedBoxGeo(3.6, 2.5, 0.2, 0.18).rotateX(-Math.PI / 2), bodyMat);
     g.add(base);
 
+    detail(g,"laptop-bottom-shell",roundedBoxGeo(3.55,2.44,0.067,0.16).rotateX(-Math.PI/2),graphite,0,-0.103,0);
+    detail(g,"laptop-front-notch",roundedBoxGeo(0.69,0.042,0.012,0.019),rubber,0,0.064,1.29);
+    const deckParts = [
+      [0,-0.034,1.288,3.21,0.008,0.006,0xa9bbc9],
+      [1.32,0.022,1.289,0.12,0.024,0.008,0x0b121e],
+      [1.825,-0.037,0.7,0.054,0.164,0.255,0x121b23],
+      [1.855,-0.03,0.7,0.012,0.108,0.19,0x040608]
+    ];
+    for (const side of [-1,1]) {
+      for (const dz of [-0.74,-0.42,-0.10]) {
+        deckParts.push([side*1.832,-0.008,dz,0.012,0.072,0.196,0x09111f],
+          [side*1.839,-0.005,dz,0.007,0.014,0.142,0x71849e]);
+      }
+      for (const ring of [-0.258,0.258]) {
+        deckParts.push([side*1.05+ring,0.13,-1.17,0.027,0.146,0.146,0x263346]);
+      }
+    }
+    fittings(g,"laptop-ports",deckParts);
+    detail(g,"laptop-power",new THREE.BoxGeometry(0.081,0.012,0.008),
+      new THREE.MeshBasicMaterial({ color:0x5de9f9 }),1.32,0.022,1.298);
+    // Folded aluminium stand bridges the elevation gap to the stage.
+    detail(g,"laptop-stand-base",roundedBoxGeo(2.42,1.52,0.085,0.15).rotateX(-Math.PI/2),graphite,0,-1.07,-0.12);
+    for (const side of [-1,1]) {
+      const arm = detail(g,"laptop-stand-arm",roundedBoxGeo(0.18,1.15,0.12,0.055),bodyMat,side*0.89,-0.59,-0.2);
+      arm.rotation.x = -0.55;
+    }
+
     // Keyboard tray
     const keyTrayMat = new THREE.MeshStandardMaterial({ color: 0x0a0f24, metalness: 0.4, roughness: 0.7, envMapIntensity: ENV.tray });
-    const keyTray = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.04, 1.24), keyTrayMat);
-    keyTray.position.set(0, 0.11, -0.3);
+    const keyTray = new THREE.Mesh(roundedBoxGeo(3.03,1.16,0.03,0.075).rotateX(-Math.PI/2), keyTrayMat);
+    keyTray.position.set(0, 0.11, -0.395);
     g.add(keyTray);
 
     // Procedural keyboard keys — 12 columns × 5 rows. A handful are emissive ("recently typed").
     const keys = [];
-    const keyGeo = new THREE.BoxGeometry(0.18, 0.05, 0.18);
+    const keyGeo = keycapGeometry();
     const keyCanvas = document.createElement("canvas");
     keyCanvas.width = 768; keyCanvas.height = 320;
     const keyCtx = keyCanvas.getContext("2d");
-    keyCtx.fillStyle = "#131c36"; keyCtx.fillRect(0, 0, 768, 320);
-    keyCtx.fillStyle = "#c4d0e4"; keyCtx.font = "23px -apple-system, sans-serif";
+    keyCtx.fillStyle = "#101724"; keyCtx.fillRect(0, 0, 768, 320);
+    keyCtx.fillStyle = "#a9bed6"; keyCtx.font = "600 25px -apple-system, sans-serif";
     keyCtx.textAlign = "center";
     const legends = [
       ["esc", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "del"],
       ["tab", "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "\\"],
       ["caps", "A", "S", "D", "F", "G", "H", "J", "K", "L", ";", "enter"],
       ["shift", "Z", "X", "C", "V", "B", "N", "M", ",", ".", "/", "shift"],
-      ["", "ctrl", "alt", "", "", "", "", "", "alt", "fn", "<", ""]
+      ["fn", "ctrl", "alt", "", "", "", "", "", "alt", "←", "↑", "→"]
     ];
-    legends.forEach((row, r) => row.forEach((label, c) => keyCtx.fillText(label, c * 64 + 32, r * 64 + 40, 56)));
+    legends.forEach((row, r) => row.forEach((label, c) => keyCtx.fillText(label, c * 64 + 32, r * 64 + 40, 48)));
     const keyMap = sRGBTex(new THREE.CanvasTexture(keyCanvas));
-    const keyBaseMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: keyMap, metalness: 0.4, roughness: 0.5, emissive: 0x000000, emissiveIntensity: 0, envMapIntensity: ENV.key });
+    keyMap.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    const keyBaseMat = new THREE.MeshStandardMaterial({ color: 0x8797ab, map: keyMap, metalness: 0.18, roughness: 0.66, emissive: 0x000000, emissiveIntensity: 0, envMapIntensity: ENV.key });
     const KEY_COLS = 12, KEY_ROWS = 5;
-    const KEY_X0 = -1.32, KEY_Z0 = -0.84, KEY_DX = 0.24, KEY_DZ = 0.22;
+    const KEY_Z0 = -0.84, KEY_DZ = 0.22;
+    const margins = [0.24, 0.29, 0.32, 0.37, 0.24];
     for (let r = 0; r < KEY_ROWS; r++) {
       for (let c = 0; c < KEY_COLS; c++) {
-        if (r === KEY_ROWS - 1 && (c === 0 || c === KEY_COLS - 1 || (c >= 3 && c <= 7))) continue;
-        const geo = keyGeo.clone(), uv = geo.attributes.uv;
+        if (r === KEY_ROWS - 1 && c >= 3 && c <= 7) continue;
+        const first = margins[r], last = [0.24,0.24,0.32,0.36,0.24][r];
+        const pitch = (2.88-first-last)/10;
+        const width = c === 0 ? first : c === 11 ? last : pitch;
+        const center = c === 0 ? first/2 : c === 11 ? 2.88-last/2 : first+(c-0.5)*pitch;
+        const geo = keyGeo.clone().scale(width-0.014,1,0.206), uv = geo.attributes.uv;
         for (let v = 0; v < uv.count; v++) uv.setXY(v, (c + uv.getX(v)) / KEY_COLS, (KEY_ROWS - r - 1 + uv.getY(v)) / KEY_ROWS);
         const k = new THREE.Mesh(geo, keyBaseMat.clone());
-        k.position.set(KEY_X0 + c * KEY_DX, 0.155, KEY_Z0 + r * KEY_DZ);
+        k.position.set(center - 1.44, 0.155, KEY_Z0 + r * KEY_DZ);
         k.userData.rowCol = r * KEY_COLS + c;
-        if (!GFX.isMobile) g.add(k);
         keys.push(k);
       }
     }
     keyGeo.dispose();
-    // The atlas already contains every legend. Batch phone keycaps into one draw, retaining
-    // individual depression and emission through vertex attributes rather than 53 materials.
-    let keyBatch = null;
-    if (GFX.isMobile) {
+    // Batch printed keycaps on both profiles while keeping independent key travel.
+    let keyBatch;
+    {
       const count = keys.length, perKey = keys[0].geometry.attributes.position.count;
       const positions = new Float32Array(count * perKey * 3);
       const normals = new Float32Array(positions.length), uvs = new Float32Array(count * perKey * 2);
@@ -6569,32 +6761,36 @@ function startJourney(THREE, OrbitControls) {
         if (changed) { geo.attributes.position.needsUpdate = true; geo.attributes.keyLight.needsUpdate = true; }
       }};
     }
-    const spacebar = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.05, 0.18), keyTrayMat.clone());
+    const spacebar = new THREE.Mesh(roundedBoxGeo(1.16,0.185,0.05,0.025,0.008).rotateX(-Math.PI/2), keyTrayMat.clone());
     spacebar.position.set(-0.12, 0.155, 0.04);
     g.add(spacebar); keys.push(spacebar);
-    const trackpad = new THREE.Mesh(roundedBoxGeo(1.18, 0.56, 0.018, 0.055).rotateX(-Math.PI / 2), keyTrayMat);
+    detail(g,"laptop-trackpad-rim",roundedBoxGeo(1.37,0.77,0.013,0.068).rotateX(-Math.PI/2),rubber,0,0.105,0.699);
+    const trackpad = new THREE.Mesh(roundedBoxGeo(1.34,0.74,0.014,0.06).rotateX(-Math.PI/2),makeChassisMat(0x384960));
     trackpad.name = "laptop-trackpad";
-    trackpad.position.set(0, 0.116, 0.77); g.add(trackpad);
+    trackpad.position.set(0, 0.113, 0.699); g.add(trackpad);
     const hingeGeo = new THREE.CylinderGeometry(0.075, 0.075, 0.6, 12).rotateZ(Math.PI / 2);
     [-1.05, 1.05].forEach(x => {
-      const hinge = new THREE.Mesh(hingeGeo, bodyMat);
+      const hinge = new THREE.Mesh(hingeGeo, nickel);
       hinge.position.set(x, 0.13, -1.17); g.add(hinge);
     });
-    const vents = new THREE.InstancedMesh(new THREE.BoxGeometry(0.055, 0.012, 0.035), keyTrayMat, 24);
-    const ventMatrix = new THREE.Matrix4();
-    for (let i = 0; i < 24; i++) {
-      ventMatrix.makeTranslation(i < 12 ? -1.63 : 1.63, 0.11, -0.82 + (i % 12) * 0.085);
-      vents.setMatrixAt(i, ventMatrix);
+    const holes = [];
+    for (const side of [-1,1]) for (let i=0;i<24;i++) for (let j=0;j<4;j++) {
+      holes.push([side*(1.585+j*0.04),0.103,-0.88+i*0.044,0.024,0.009,0.026,0x08111d]);
     }
-    g.add(vents);
+    fittings(g,"laptop-speakers",holes);
 
     const screenGroup = new THREE.Group();
     screenGroup.position.set(0, 0.07, -1.2);
-    screenGroup.rotation.x = -Math.PI * 0.17;
+    screenGroup.rotation.x = -Math.PI * 0.104;
 
     const bezel = new THREE.Mesh(roundedBoxGeo(3.5, 2.2, 0.12, 0.14), bodyMat);
     bezel.position.y = 1.1;
     screenGroup.add(bezel);
+
+    detail(screenGroup,"display-glass",roundedBoxGeo(3.46,2.16,0.01,0.116),rubber,0,1.1,0.071);
+    detail(screenGroup,"camera-ring",new THREE.TorusGeometry(0.032,0.006,6,20),nickel,0,2.146,0.089);
+    detail(screenGroup,"camera-lens",new THREE.CircleGeometry(0.014,12),
+      new THREE.MeshBasicMaterial({color:0x496eda}),0,2.146,0.118);
 
     const screenCanvas = document.createElement("canvas");
     screenCanvas.width = 768; screenCanvas.height = 480;
@@ -6604,15 +6800,21 @@ function startJourney(THREE, OrbitControls) {
     const screenTex = sRGBTex(new THREE.CanvasTexture(screenCanvas));
     screenTex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
     const screenMat = new THREE.MeshBasicMaterial({ map: screenTex, fog: false });
+    screenMat.onBeforeCompile = shader => {
+      shader.vertexShader = "varying float vSweep;\n" + shader.vertexShader.replace("#include <project_vertex>",
+        "#include <project_vertex>\nvSweep = uv.x + uv.y * 0.44 + normalize(mvPosition.xyz).x * 0.85;");
+      shader.fragmentShader = "varying float vSweep;\n" + shader.fragmentShader.replace("#include <map_fragment>",
+        "#include <map_fragment>\ndiffuseColor.rgb += vec3(0.026,0.038,0.055) * (1.0-smoothstep(0.0,0.19,abs(vSweep-1.09)));");
+    };
     const screen = new THREE.Mesh(new THREE.PlaneGeometry(3.25, 2.0), screenMat);
     screen.name = "laptop-display";
     screen.layers.set(LABEL_LAYER);
     screenMat.toneMapped = false;
     screen.userData.noShadow = true;      // unlit panel — a shadow caster here is meaningless
-    screen.position.set(0, 1.1, 0.07);
+    screen.position.set(0, 1.1, 0.084);
     screenGroup.add(screen);
     const webcam = new THREE.Mesh(new THREE.SphereGeometry(0.026, 10, 8), keyTrayMat);
-    webcam.position.set(0, 2.145, 0.075); screenGroup.add(webcam);
+    webcam.position.set(0, 2.145, 0.09); screenGroup.add(webcam);
 
     // Soft additive halo just in front of the display — the screen "lights the room".
     // Opacity is animated per-beat in tick() (brighter while the client is working).
@@ -6637,18 +6839,39 @@ function startJourney(THREE, OrbitControls) {
     g.add(label);
 
     g.position.set(x, 0.62, z);
-    g.userData = { type: "laptop", screen, screenCtx, screenTex, screenGlow, screenModel, keys, keyBatch, hover: { title: "Client laptop", body: "The app opens at Layer 7, sends its request, and receives the result. The screen follows the selected scenario." } };
+    g.userData = { type: "laptop", screen, screenCtx, screenTex, screenGlow, screenModel, keys, keyBatch, keyTray, legends: legends.flat(), hover: { title: "Client laptop", body: "The app opens at Layer 7, sends its request, and receives the result. The screen follows the selected scenario." } };
     return g;
   }
 
   function makeRouter(x, z) {
     const g = new THREE.Group();
     const body = new THREE.Mesh(
-      roundedBoxGeo(1.6, 1.1, 0.55, 0.16).rotateX(-Math.PI / 2),
+      roundedBoxGeo(1.6, 1.1, 0.405, 0.12).rotateX(-Math.PI / 2),
       makeChassisMat(0x334155)
     );
-    body.position.y = 0.27;
+    body.position.y = 0.342;
     g.add(body);
+    detail(g,"router-base",roundedBoxGeo(1.61,1.105,0.158,0.12).rotateX(-Math.PI/2),graphite,0,0.075,0);
+    detail(g,"router-stand",roundedBoxGeo(1.34,0.86,0.46,0.10).rotateX(-Math.PI/2),rubber,0,-0.23,0);
+    const grille = [];
+    for (let i=0;i<30;i++) {
+      const px = (i-14.5)*0.046;
+      grille.push([px,0.551,-0.05,0.018,0.008,0.60,0x0b121d]);
+    }
+    const lidGrille = fittings(g,"router-lid-vents",grille);
+    const front = [];
+    for (const sign of [-1,1]) {
+      front.push([sign*0.50,0.319,-0.45,0.145,0.388,0.14,0x394861],
+        [sign*0.50,0.524,-0.45,0.167,0.04,0.153,0x9caabb]);
+      for (let i=0;i<11;i++) front.push([sign*(0.39+i*0.027),0.11,0.568,0.013,0.064,0.01,0x030916]);
+    }
+    fittings(g,"router-sockets",front);
+    detail(g,"router-fascia",roundedBoxGeo(1.48,0.24,0.042,0.055),graphite,0,0.25,0.559);
+    printPanel(g,"link-legends",1.35,0.16,0,0.25,0.584,(ctx,w,h)=>{
+      ctx.fillStyle="#09121f"; ctx.fillRect(0,0,w,h);
+      ctx.font="bold 29px sans-serif"; ctx.fillStyle="#c0d8ec"; ctx.textAlign="center";
+      ["LAN","PWR","WLAN","WAN"].forEach((v,i)=>ctx.fillText(v,w*(i+0.5)/4,h-9));
+    });
     // Antennas — keep references for per-frame wobble animation
     const antennas = [];
     for (let i = 0; i < 2; i++) {
@@ -6656,15 +6879,18 @@ function startJourney(THREE, OrbitControls) {
         new THREE.CylinderGeometry(0.04, 0.055, 0.85, 10),
         new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.4, envMapIntensity: ENV.antenna })
       );
-      a.position.set(-0.5 + i * 1.0, 0.85, -0.45);
+      a.position.set(-0.5 + i * 1.0, 0.96, -0.45);
+      detail(a,"antenna-collar",new THREE.CylinderGeometry(0.071,0.084,0.153,16),graphite,0,-0.362,0);
+      detail(a,"antenna-trim",new THREE.CylinderGeometry(0.058,0.062,0.024,16),nickel,0,-0.27,0);
+      detail(a,"antenna-cap",new THREE.CylinderGeometry(0.048,0.048,0.048,16),rubber,0,0.423,0);
       a.userData.basePos = a.position.clone();
       // Signal tip — tiny emitter, idles below the bloom threshold
       const tip = new THREE.Mesh(
-        new THREE.SphereGeometry(0.055, 8, 8),
-        new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 0.5, envMapIntensity: ENV.antenna })
+        new THREE.SphereGeometry(0.035, 12, 8),
+        new THREE.MeshStandardMaterial({ color: 0x0a1c30, emissive: 0x38bdf8, emissiveIntensity: 0.5, envMapIntensity: ENV.antenna })
       );
-      tip.position.y = 0.46;
-      a.add(tip);
+      tip.position.y = 0.442;
+      a.userData.tip = tip; a.add(tip);
       g.add(a);
       antennas.push(a);
     }
@@ -6672,9 +6898,10 @@ function startJourney(THREE, OrbitControls) {
     const leds = [];
     const ledMats = [];
     for (let i = 0; i < 4; i++) {
-      const mat = new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x34d399, emissiveIntensity: 1.4 });
-      const led = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), mat);
-      led.position.set(-0.3 + i * 0.2, 0.32, 0.56);
+      const mat = new THREE.MeshStandardMaterial({ color: 0x091b23, emissive: [0x22dbff,0x29ed8f,0x2cabfb,0xff9832][i],
+        emissiveIntensity: 0.45, envMapIntensity: ENV.led });
+      const led = new THREE.Mesh(roundedBoxGeo(0.084,0.018,0.014,0.009,0.003), mat);
+      led.position.set((i-1.5)*0.3375,0.293,0.59);
       g.add(led); leds.push(led); ledMats.push(mat);
     }
     // Compatibility: keep the old single-material reference for code that expects it.
@@ -6683,8 +6910,8 @@ function startJourney(THREE, OrbitControls) {
     // V2: L1–L3 accent bands — a router operates at the physical, data-link and network layers.
     const layerBands = [];
     [1, 2, 3].forEach(function (n, i) {
-      const band = makeAccentBand(0.11, 0.05, 0.02, byNum(n).color, 0.5);
-      band.position.set(-0.62 + i * 0.14, 0.46, 0.57);
+      const band = makeAccentBand(0.10, 0.019, 0.012, byNum(n).color, 0.28);
+      band.position.set(-0.126 + i * 0.126, 0.078, 0.591);
       band.userData.layerN = n;
       g.add(band); layerBands.push(band);
     });
@@ -6695,7 +6922,7 @@ function startJourney(THREE, OrbitControls) {
     g.add(label);
 
     g.position.set(x, 0, z);
-    g.userData = { type: "router", body, leds, ledMat, ledMats, antennas, layerBands, layers: [1,2,3], hover: { title: "Home router", body: "Operates at Layers 1–3. Reads the IP header (L3) to decide where to forward the packet next." } };
+    g.userData = { type: "router", body, lidGrille, leds, ledMat, ledMats, antennas, layerBands, layers: [1,2,3], hover: { title: "Home router", body: "Operates at Layers 1–3. Reads the IP header (L3) to decide where to forward the packet next." } };
     return g;
   }
 
@@ -6722,7 +6949,7 @@ function startJourney(THREE, OrbitControls) {
       ));
     }
     const nodeMat = new THREE.MeshStandardMaterial({
-      color: 0x9aa5ff, emissive: 0x6366f1, emissiveIntensity: 0.5,
+      color: 0x17265c, emissive: 0x232fb4, emissiveIntensity: 0.5, flatShading: true,
       metalness: 0.35, roughness: 0.28, envMapIntensity: ENV.node
     });
     const nodes = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.15, 1), nodeMat, NODE_COUNT);
@@ -6914,17 +7141,54 @@ function startJourney(THREE, OrbitControls) {
     face.position.set(0, 2.0, 0.78);
     g.add(face);
 
+    const bayY = [0.61,0.93,1.25,2.77,3.09,3.41,3.73];
+    const parts = [];
+    // Recesses, pull handles, status lenses and catches for the seven removable sleds.
+    for (const y of bayY) {
+      parts.push([0.017,y,0.833,1.42,0.289,0.049,0x0b121e],
+        [0.02,y,0.864,1.36,0.254,0.032,0x3c4c62],
+        [0.061,y,0.885,1.006,0.202,0.015,0x101824],
+        [0.623,y,0.9,0.085,0.16,0.089,0x8192a9],
+        [0.623,y,0.949,0.044,0.078,0.014,0x1a2331],
+        [-0.565,y,0.889,0.156,0.184,0.026,0x0d1523]);
+      for(let j=0;j<20;j++) parts.push([-0.396+j*0.047,y,0.901,0.022,0.175,0.022,0x465269]);
+    }
+    for (const sign of [-1,1]) {
+      parts.push([sign*0.811,2,0.844,0.068,3.84,0.061,0x627288],
+        [sign*0.812,2.051,0.991,0.055,0.82,0.073,0x8999af]);
+      for (const y of [1.667,2.434]) parts.push([sign*0.812,y,0.925,0.073,0.073,0.164,0x67778e]);
+      for (let i=0;i<15;i++) parts.push([sign*0.811,0.22+0.25*i,0.881,0.035,0.037,0.018,0x08111d]);
+      for (const y of [0.82,3.3]) for (let k=0;k<15;k++) {
+        parts.push([sign*0.932,y-0.42+k*0.06,0.02,0.009,0.031,0.93,0x0a101b]);
+      }
+    }
+    fittings(g,"server-drive-trays",parts);
+    bayY.forEach((y,i)=>printPanel(g,"bay-"+(i+1),0.17,0.12,0.416,y,0.918,(c,w,h)=>{
+      c.fillStyle="#172338"; c.fillRect(0,0,w,h);
+      c.fillStyle="#c1d3ee"; c.font="bold 370px monospace"; c.fillText("0"+(i+1),153,403);
+    }));
+    detail(g,"rack-plinth",roundedBoxGeo(1.9,1.61,0.455,0.068).rotateX(-Math.PI/2),graphite,0,-0.23,0);
+    detail(g,"service-display-frame",roundedBoxGeo(1.48,1.105,0.083,0.04),rubber,0,2.019,0.856);
+    detail(g,"meter-track",new THREE.BoxGeometry(1.35,0.044,0.044),graphite,0,1.55,0.913);
+    detail(g,"network-socket",new THREE.BoxGeometry(0.09,0.24,0.32),nickel,-0.96,1.6,0);
+    detail(g,"network-input",new THREE.BoxGeometry(0.069,0.173,0.23),rubber,-0.986,1.6,0);
+    printPanel(g,"rack-mark",0.48,0.146,0,0.24,0.83,(ctx,w,h)=>{
+      ctx.fillStyle="#101b2c";ctx.fillRect(0,0,w,h);
+      ctx.fillStyle="#bad2f0";ctx.font="bold 130px monospace";ctx.fillText("EDGE 01",90,162);
+    });
+
     // LEDs — each row gets its own material so we can sweep brightness left-to-right per row.
     // Mostly status-green; one amber diagnostics row keeps the wall from reading as a texture.
     const leds = [];
     const ledMats = [];
     for (let row = 0; row < 7; row++) {
       const ledHex = row === 5 ? 0xfbbf24 : 0x34d399;
-      const mat = new THREE.MeshStandardMaterial({ color: ledHex, emissive: ledHex, emissiveIntensity: 1.8, envMapIntensity: ENV.led });
+      const mat = new THREE.MeshStandardMaterial({ color: 0x07121a, emissive: ledHex, emissiveIntensity: 0.4, envMapIntensity: ENV.led });
       ledMats.push(mat);
       for (let col = 0; col < 3; col++) {
-        const led = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.08, 0.03), mat);
-        led.position.set(-0.5 + col * 0.5, 0.5 + row * 0.5, 0.81);
+        const led = new THREE.Mesh(new THREE.BoxGeometry(0.073, 0.022, 0.015), col === 0 ? mat : mat.clone());
+        if (col > 0) led.material.emissive.setHex(col === 1 ? 0x38bdf8 : 0x86efac);
+        led.position.set(-0.565, bayY[row] + (col - 1) * 0.05, 0.908);
         led.userData.row = row; led.userData.col = col;
         g.add(led); leds.push(led);
       }
@@ -6936,7 +7200,7 @@ function startJourney(THREE, OrbitControls) {
     // frame from its row's intensity. instanceColor multiplies DIFFUSE, which is exactly right for
     // an unlit additive quad — and values above 1 push it over the bloom threshold so it blooms.
     // NB: no userData.layerN — the accent-band test counts any emissive mesh carrying that key.
-    const haloGeo = new THREE.PlaneGeometry(0.42, 0.26);
+    const haloGeo = new THREE.PlaneGeometry(0.18, 0.083);
     const haloMat = new THREE.MeshBasicMaterial({
       map: radialTex(64, 0, [[0, "rgba(255,255,255,0.95)"], [0.45, "rgba(255,255,255,0.35)"], [1, "rgba(255,255,255,0)"]]),
       transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
@@ -6952,53 +7216,38 @@ function startJourney(THREE, OrbitControls) {
     });
     ledHalos.instanceMatrix.needsUpdate = true;
     g.add(ledHalos);
-    // Disk slits
-    for (let i = 0; i < 4; i++) {
-      const slit = new THREE.Mesh(
-        new THREE.BoxGeometry(1.4, 0.05, 0.02),
-        new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.45, metalness: 0.6, envMapIntensity: ENV.slit })
-      );
-      slit.position.set(0, 3.6 - i * 0.15, 0.81);
-      g.add(slit);
-    }
-    // Server fans — two vent fans at the foot of the faceplate, below the LED grid.
-    // These used to sit at z 0.76, i.e. INSIDE the opaque faceplate (which spans z 0.75-0.81), so
-    // every blade fragment failed the depth test: six draw calls and a per-frame spin lerp that
-    // rendered nothing. They now sit just proud of the plate over a recessed vent disc, which is
-    // also the only bespoke staging Phase E has.
+    // Swept impeller blades sit behind fixed finger guards. Spin only the rotor.
     const fans = [];
-    const fanBladeGeo = new THREE.PlaneGeometry(0.30, 0.045);
-    const ventGeo = new THREE.CircleGeometry(0.16, 20);
-    const ventMat = new THREE.MeshStandardMaterial({ color: 0x05070f, metalness: 0.2, roughness: 0.85, envMapIntensity: ENV.vent });
-    // One material for all six blades — nothing animates a blade individually (tick spins the group).
-    const fanBladeMat = new THREE.MeshBasicMaterial({
-      color: 0x64748b, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false
-    });
-    for (let f = 0; f < 2; f++) {
-      const fx = -0.42 + f * 0.84;
-      const vent = new THREE.Mesh(ventGeo, ventMat);
-      // 0.815, not 0.812: the faceplate front face is at z 0.81 and a 2mm gap is too few depth
-      // units to survive the wide camera pose without shimmering.
-      vent.position.set(fx, 0.26, 0.815);
-      g.add(vent);
-
+    const blade = new THREE.Shape();
+    blade.moveTo(0.024,-0.014);
+    blade.bezierCurveTo(0.082,-0.052,0.145,-0.036,0.157,0.013);
+    blade.quadraticCurveTo(0.153,0.066,0.124,0.07);
+    blade.quadraticCurveTo(0.078,0.014,0.024,0.014);
+    blade.closePath();
+    const vane = new THREE.ShapeGeometry(blade,5);
+    const rotorMat = new THREE.MeshBasicMaterial({color:0x42546c,side:THREE.DoubleSide});
+    for (const fx of [-0.449,0.449]) {
+      detail(g,"intake",new THREE.CircleGeometry(0.183,32),rubber,fx,0.247,0.829);
       const fanGroup = new THREE.Group();
-      for (let b = 0; b < 3; b++) {
-        const blade = new THREE.Mesh(fanBladeGeo, fanBladeMat);
-        blade.userData.noShadow = true;   // alpha blades must not stamp a solid depth silhouette
-        blade.rotation.z = (b / 3) * Math.PI * 2;
-        fanGroup.add(blade);
+      for (let i=0;i<7;i++) {
+        const fin = detail(fanGroup,"fan-blade",vane,rotorMat,0,0,0);
+        fin.rotation.z = i * Math.PI * 2/7;
+        fin.userData.noShadow = true;
       }
-      fanGroup.position.set(fx, 0.26, 0.822);
-      fanGroup.userData.spinSpeed = 0; // animated in tick()
+      for(const r of [0.09,0.132,0.173]) {
+        detail(g,"fan-guard",new THREE.TorusGeometry(r,r>0.17 ? 0.014 : 0.005,5,32),graphite,fx,0.247,0.863);
+      }
+      detail(g,"fan-hub",new THREE.CircleGeometry(0.045,16),nickel,fx,0.247,0.864);
+      fanGroup.position.set(fx,0.247,0.847);
+      fanGroup.userData.spinSpeed = 0;
       g.add(fanGroup); fans.push(fanGroup);
     }
 
     // V2: L1–L7 pip column on the left of the faceplate — a server terminates ALL seven layers.
     const layerBands = [];
     for (let n = 1; n <= 7; n++) {
-      const band = makeAccentBand(0.09, 0.24, 0.03, byNum(n).color, 0.5);
-      band.position.set(-0.74, 0.55 + (n - 1) * 0.48, 0.82);  // L1 at bottom → L7 at top
+      const band = makeAccentBand(0.035, 0.151, 0.022, byNum(n).color, 0.32);
+      band.position.set(-0.731, bayY[n-1], 0.855);  // L1 at bottom → L7 at top
       band.userData.layerN = n;
       g.add(band); layerBands.push(band);
     }
@@ -7079,6 +7328,7 @@ function startJourney(THREE, OrbitControls) {
     if (o.isMesh && !o.userData.noShadow) _labelOccluders.push(o);
   }));
   function updateDeviceLabels() {
+    const closeUp = Look.mode() === "cine" && ["A", "H", "D", "F"].includes(Look.shot());
     for (let i = 0; i < _deviceLabels.length; i++) {
       const sp = _deviceLabels[i];
       sp.getWorldPosition(_labelWorldPos);
@@ -7087,7 +7337,8 @@ function startJourney(THREE, OrbitControls) {
       const k = t * t * (3 - 2 * t);                       // smoothstep(9, 14, d)
       const base = sp.userData.baseOpacity == null ? 1 : sp.userData.baseOpacity;
       sp.material.opacity = base * k;
-      sp.visible = k > 0.01;
+      // In portrait framing a distant router sign can land directly on the payload.
+      sp.visible = k > 0.01 && !(closeUp && sp.parent === router);
       if (sp.visible) {
         _labelDirection.copy(_labelWorldPos).sub(camera.position).normalize();
         _labelRay.set(camera.position, _labelDirection);
@@ -7307,10 +7558,10 @@ function startJourney(THREE, OrbitControls) {
       "varying vec2 vUv; varying vec3 vN, vV;",
       "void main() {",
       "  // Fast inner stripe (38 stripes, scrolls at full speed)",
-      "  float pos1  = fract(vUv.x * stripeCount - time * speed);",
+      "  float pos1  = fract(vUv.x * stripeCount - packetDir * time * speed);",
       "  float fast  = smoothstep(0.0, 0.16, pos1) * (1.0 - smoothstep(0.16, 0.30, pos1));",
       "  // Slow outer pulse (8 stripes, half speed) — wider, dimmer glow",
-      "  float pos2  = fract(vUv.x * (stripeCount * 0.21) - time * speed * 0.45);",
+      "  float pos2  = fract(vUv.x * (stripeCount * 0.21) - packetDir * time * speed * 0.45);",
       "  float slow  = smoothstep(0.0, 0.4, pos2) * (1.0 - smoothstep(0.4, 0.8, pos2));",
       // Volume from the real view angle. The old term was a sine of the texture coordinate, which
       // striped the tube lengthwise instead of rounding it: dark glossy body, cool silhouette rim,
@@ -7339,21 +7590,37 @@ function startJourney(THREE, OrbitControls) {
   cable.name = "network-cable";
   scene.add(cable);
 
-  // Particle trail — 10 small glowing spheres that follow the bit-pulse during transit.
-  // They sit in world space (not on the packet rig) so they can be at different curve positions.
-  // depthWrite off and hidden while faded out: parked at the origin at opacity 0 they still wrote
-  // depth, and punched a dark disc into every glow behind them — the dot under the constellation.
-  const trailParticles = [];
-  for (let i = 0; i < 10; i++) {
-    const p = new THREE.Mesh(
-      new THREE.SphereGeometry(0.20 - i * 0.014, 8, 8),
-      new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0, depthWrite: false })
-    );
-    p.visible = false;
-    p.userData.idx = i;
-    trailParticles.push(p);
-    scene.add(p);
-  }
+  // One tapered wake follows the same arc-length samples as the cable. Restrict its
+  // index range to the active section rather than redrawing the entire path.
+  const wakeSegments = 320, wakeSides = 8, wakeLength = 0.115;
+  const wakeGeo = new THREE.TubeGeometry(cableCurve, wakeSegments, 0.06, wakeSides, false);
+  const wake = new THREE.Mesh(wakeGeo, new THREE.ShaderMaterial({
+    name: "signal-wake", transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { ...cableUniforms, span: { value: wakeLength } },
+    vertexShader: `
+      uniform float packetT, packetDir, span, accessEnd;
+      varying float strength;
+      void main() {
+        float behind = (packetT - uv.x) * packetDir;
+        strength = 1.0 - smoothstep(0.0, span, behind);
+        strength *= smoothstep(0.0, 0.009, behind);
+        // Keep the board leg narrow enough that the selected port and traces stay visible.
+        strength *= mix(0.22, 1.0, smoothstep(accessEnd + 0.045, accessEnd + 0.095, uv.x));
+        vec3 p = position + normal * (0.12 * strength);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(p,1.0);
+      }`,
+    fragmentShader: `
+      uniform vec3 flowColor;
+      uniform float packetT;
+      varying float strength;
+      void main() {
+        float endFade = smoothstep(0.0, 0.046, min(packetT, 1.0 - packetT));
+        gl_FragColor = vec4(flowColor, strength * 0.72 * endFade);
+      }`
+  }));
+  wake.name = "signal-wake";
+  wake.visible = false;
+  scene.add(wake);
 
   // Flow dots
   const flowDots = [];
@@ -7390,6 +7657,14 @@ function startJourney(THREE, OrbitControls) {
           envMapIntensity: ENV.core
         })
       );
+      this.core.material.onBeforeCompile = shader => {
+        shader.fragmentShader = shader.fragmentShader.replace("#include <output_fragment>", `
+          float facing = abs(dot(normal, normalize(vViewPosition)));
+          float facet = clamp(dot(normal, normalize(vec3(-0.45,0.7,0.55))), 0.0, 1.0);
+          outgoingLight = outgoingLight * 0.38 + emissive * (0.09 + facet * facet * 0.75)
+                        + vec3(0.42,0.65,0.92) * pow(1.0 - facing, 3.0);
+          #include <output_fragment>`);
+      };
       this.group.add(this.core);
       this.coreEdge = new THREE.LineSegments(
         new THREE.EdgesGeometry(this.core.geometry),
@@ -7397,7 +7672,7 @@ function startJourney(THREE, OrbitControls) {
       );
       this.core.add(this.coreEdge);
 
-      // Data skin — a sphere of scrolling hex glyphs wrapped around the core, lit by
+      // Data skin — a sphere of scrolling binary glyphs wrapped around the core, lit by
       // fresnel so the bytes ride the silhouette. The payload literally reads as data.
       // High tier only: it's additive full-sphere overdraw (same gate as glass/shadows).
       this.dataSkin = null;
@@ -7408,13 +7683,13 @@ function startJourney(THREE, OrbitControls) {
         const g = c.getContext("2d");
         g.font = "700 22px ui-monospace, Menlo, monospace";
         g.textAlign = "center"; g.textBaseline = "middle";
-        const HEXD = "0123456789ABCDEF";
+        const binary = "01";
         let seed = 7;
         function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
         for (let row = 0; row < 8; row++) {
           for (let col = 0; col < 8; col++) {
             g.fillStyle = "rgba(255,255,255," + (0.35 + rnd() * 0.65).toFixed(2) + ")";
-            g.fillText(HEXD[Math.floor(rnd() * 16)] + HEXD[Math.floor(rnd() * 16)], 16 + col * 32, 16 + row * 32);
+            g.fillText(binary[Math.floor(rnd() * 2)] + binary[Math.floor(rnd() * 2)], 16 + col * 32, 16 + row * 32);
           }
         }
         const t = sRGBTex(new THREE.CanvasTexture(c));
@@ -7541,6 +7816,24 @@ function startJourney(THREE, OrbitControls) {
               emissive: L.color, emissiveIntensity: 0.12,
               depthWrite: false
             });
+        mat.color.convertSRGBToLinear().multiplyScalar(0.26);
+        mat.emissive.convertSRGBToLinear();
+        mat.onBeforeCompile = shader => {
+          shader.vertexShader = "varying vec2 vPane;\n" + shader.vertexShader.replace(
+            "#include <begin_vertex>", "#include <begin_vertex>\n vPane = uv;");
+          shader.fragmentShader = "varying vec2 vPane;\n" + shader.fragmentShader.replace(
+            "#include <output_fragment>", `
+              vec2 margin = min(vPane, 1.0 - vPane);
+              float sideDist = min(margin.x, margin.y);
+              float rimLight = 1.0 - smoothstep(0.0, 0.055, sideDist);
+              float corner = 1.0 - smoothstep(0.075, 0.11, max(margin.x, margin.y));
+              float grazing = pow(1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0), 2.0);
+              float gleam = 1.0 - smoothstep(0.0, 0.24, abs(vPane.y - 0.68 + vPane.x * 0.33));
+              outgoingLight = outgoingLight * 0.34 + emissive * (0.32 + rimLight + grazing * 0.45)
+                            + vec3(0.22,0.32,0.5) * gleam;
+              diffuseColor.a *= 0.52 + grazing * 0.65 + rimLight * (1.3 + corner * 2.0);
+              #include <output_fragment>`);
+        };
         const cube = new THREE.Mesh(new THREE.BoxGeometry(size, size, size), mat);
         cube.scale.set(0.01, 0.01, 0.01);
         this.group.add(cube);
@@ -7562,13 +7855,23 @@ function startJourney(THREE, OrbitControls) {
 
       // Bit pulse (replaces the wrapped packet during physical transit) + tiny trail
       this.bitPulse = new THREE.Mesh(
-        new THREE.SphereGeometry(0.32, 16, 16),
+        new THREE.SphereGeometry(0.24, 24, 16),
         new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x34d399, emissiveIntensity: 2.2, transparent: true, opacity: 0, envMapIntensity: ENV.bitPulse })
       );
+      // The leading edge stays bright without blowing out the whole signal in bloom.
+      this.bitPulse.material.onBeforeCompile = shader => {
+        shader.fragmentShader = shader.fragmentShader.replace("#include <output_fragment>", `
+          float facing = max(0.0, dot(normal, normalize(vViewPosition)));
+          float rim = pow(1.0 - facing, 1.8);
+          float glint = pow(max(dot(normal,normalize(vec3(-0.3,0.6,0.74))),0.0),18.0);
+          outgoingLight = outgoingLight * 0.12 + emissive * (0.32 + rim * 1.45)
+                        + vec3(0.66,0.92,1.0) * (glint + 0.5 * rim);
+          #include <output_fragment>`);
+      };
       this.group.add(this.bitPulse);
       this.bitTrail = new THREE.Mesh(
-        new THREE.SphereGeometry(0.22, 12, 12),
-        new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x34d399, emissiveIntensity: 1.4, transparent: true, opacity: 0, envMapIntensity: ENV.bitPulse })
+        new THREE.SphereGeometry(0.094, 12, 12),
+        new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x34d399, emissiveIntensity: 0.6, transparent: true, opacity: 0, depthWrite: false, envMapIntensity: ENV.bitPulse })
       );
       this.group.add(this.bitTrail);
 
@@ -7612,8 +7915,8 @@ function startJourney(THREE, OrbitControls) {
 
     /** Recolor core/halo/light to the given 0xRRGGBB. */
     setLayerColor(hexNum) {
-      this.core.material.color.setHex(hexNum).multiplyScalar(0.12);
-      this.core.material.emissive.setHex(hexNum);
+      this.core.material.color.setHex(hexNum).convertSRGBToLinear().multiplyScalar(0.14);
+      this.core.material.emissive.setHex(hexNum).convertSRGBToLinear();
       this.coreEdge.material.color.setHex(hexNum).multiplyScalar(1.2);
       this.light.color.setHex(hexNum);
       this.halo.material.color.setHex(hexNum);
@@ -7691,6 +7994,101 @@ function startJourney(THREE, OrbitControls) {
   }
 
   const rig = new PacketRig(scene, LAYERS, COMPOSE_ORDER, makePillSprite, hex);
+  // One strip of glyphs can expand into a stream without spawning sprites per bit.
+  const bitsCanvas=document.createElement("canvas");
+  bitsCanvas.width=1024; bitsCanvas.height=64;
+  const bitsCtx=bitsCanvas.getContext("2d");
+  bitsCtx.font="600 49px monospace"; bitsCtx.fillStyle="#c6f6ff";
+  bitsCtx.textAlign="center";
+  [..."010011110101001101001001"].forEach((bit,i)=>bitsCtx.fillText(bit,(i+0.5)*1024/24,49));
+  const bitRibbon=detail(rig.group,"payload-bits",new THREE.CylinderGeometry(0.58,0.58,0.23,48,1,true),
+    new THREE.MeshBasicMaterial({map:sRGBTex(new THREE.CanvasTexture(bitsCanvas)),transparent:true,opacity:0.66,
+      depthWrite:false,blending:THREE.AdditiveBlending}),0,0,0);
+  bitRibbon.renderOrder=5;
+  bitRibbon.rotation.z=-0.16;
+  bitRibbon.rotation.order="ZXY";
+  bitRibbon.visible=false;
+
+  // Fade a cone of scattered light from the active board. The gradient and view-angle
+  // attenuation give it a soft edge without a full-screen volumetric pass.
+  function boardLight(parent,width,height) {
+    if(!GFX.glass) return null;
+    const beam=detail(parent,"board-light",new THREE.CylinderGeometry(width*0.42,width,height,32,1,true),
+      new THREE.ShaderMaterial({
+        uniforms:{power:{value:0}}, transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,
+        vertexShader:[
+          "varying float vGain;",
+          "void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0);",
+          "float edge=abs(dot(normalize(normalMatrix*normal),normalize(-mv.xyz)));",
+          "vGain=pow(1.0-uv.y,2.0)*edge*edge*smoothstep(0.0,0.12,uv.y);",
+          "gl_Position=projectionMatrix*mv; }"
+        ].join("\n"),
+        fragmentShader:"varying float vGain; uniform float power; void main(){ gl_FragColor=vec4(0.2,0.76,1.0,vGain*power); }"
+      }),0,height/2,0);
+    return beam;
+  }
+  // A single cube net is shared by all wrapping layers. Its five pivots are edge hinges,
+  // so adjacent faces stay joined even on reverse playback or a direct seek.
+  function makeEnvelope() {
+    const net = new THREE.Group();
+    net.name = "folding-header";
+    rig.group.add(net);
+    const pane = new THREE.PlaneGeometry(1,1), outline = new THREE.EdgesGeometry(pane);
+    const glass = new THREE.MeshBasicMaterial({transparent:true,side:THREE.DoubleSide,depthWrite:false});
+    const edge = new THREE.LineBasicMaterial({transparent:true,depthWrite:false});
+    function face(parent,x,y) {
+      const pivot = new THREE.Group();
+      pivot.position.set(x/2,y/2,0);
+      parent.add(pivot);
+      const sheet = detail(pivot,"header-face",pane,glass,x/2,y/2,0);
+      sheet.add(new THREE.LineSegments(outline,edge));
+      return sheet;
+    }
+    const base=face(net,0,0);
+    base.position.z=-0.5;
+    const top=face(base,0,1), bottom=face(base,0,-1);
+    const left=face(base,-1,0), right=face(base,1,0), lid=face(top,0,1);
+    const print = new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false});
+    const stamp = detail(rig.group,"header-stamp",new THREE.PlaneGeometry(0.5,0.158),print,0,0,0);
+    stamp.renderOrder=10;
+    return function fold(beat,t) {
+      net.visible=stamp.visible=false;
+      for(const n of COMPOSE_ORDER) {
+        const sh=rig.shells[n];
+        sh.edge.visible=sh.cube.material.visible=true;
+      }
+      const n=beat.layer.n, sh=rig.shells[n];
+      if(!sh || !sh.cube.visible || !ACTIVE_ORDER.includes(n)) return;
+      const wrapping=beat.kind==="compose", peeling=beat.kind==="ingest";
+      if(!wrapping && !peeling) return;
+      const u=peeling ? 1-t : t;
+      const amount=prefersReducedMotion || appMode!=="watch" ? 1 : THREE.MathUtils.smoothstep(u,0,0.78);
+      stamp.visible=true;
+      print.map=sh.label.material.map;
+      print.opacity=Math.min(1,sh.cube.material.opacity*6);
+      if(amount<1) {
+        net.visible=true;
+        sh.edge.visible=sh.cube.material.visible=false;
+        net.scale.setScalar(sh.size*(0.6+0.4*amount));
+        glass.color.copy(sh.cube.material.emissive);
+        edge.color.copy(glass.color);
+        glass.opacity=sh.cube.material.opacity*0.68;
+        edge.opacity=sh.edge.material.opacity;
+        const angle=amount*Math.PI/2;
+        top.parent.rotation.x=angle; bottom.parent.rotation.x=-angle;
+        left.parent.rotation.y=angle; right.parent.rotation.y=-angle;
+        lid.parent.rotation.x=THREE.MathUtils.smoothstep(u,0.26,0.78)*Math.PI/2;
+        if(stamp.parent!==lid) lid.add(stamp);
+        stamp.scale.set(1,-1,1);
+        stamp.position.set(0,0.32,-0.005);
+      } else {
+        if(stamp.parent!==sh.cube) sh.cube.add(stamp);
+        stamp.scale.setScalar(sh.size);
+        stamp.position.set(0,-0.32*sh.size,0.504*sh.size);
+      }
+    };
+  }
+  const foldEnvelope=makeEnvelope();
 
   // Backward-compat aliases — kept until Phase 2.2 migrates beat handlers fully to rig.* methods.
   const packetGroup = rig.group;
@@ -7924,15 +8322,24 @@ function startJourney(THREE, OrbitControls) {
     { name: "Cinematic", pos: [0, 12, 26], target: [0, 1.5, 1] },
     { name: "Top-down",  pos: [0, 24, 5],  target: [0, 0,   3] },
     { name: "Side",      pos: [-2, 4, 26], target: [0, 1.5, 3] },
-    { name: "Hero",      pos: [-8, 5, 18], target: [-4, 1.5, 3] }
+    { name: "Hero",      pos: [-8, 5, 18], target: [-4, 1.5, 3] },
+    { name: "Laptop", device: "laptop", offset: [1.75,2.47,5.55], target: [CLIENT_X,1.41,3.74] },
+    { name: "Router", device: "router", offset: [1.36,1.52,3.02], target: [-7,0.54,4] },
+    { name: "Server", device: "server", offset: [-2.64,1.22,7.99], target: [SERVER_X,1.84,4.27] }
   ];
 
-  function applyView(idx, animated = true) {
-    const v = VIEWS[idx % VIEWS.length];
+  let viewTransition = 0;
+  function inspectingDevice() {
+    return Look.mode() === "manual" && VIEWS[viewIdx].device;
+  }
+  function applyView(idx, animated = true, v = VIEWS[idx % VIEWS.length]) {
+    const transition = ++viewTransition;
     const dist = camDistanceForAspect(window.innerWidth / window.innerHeight);
     const sc = dist / 26;
     const tgt = new THREE.Vector3(v.target[0], v.target[1], v.target[2]);
-    const pos = new THREE.Vector3(v.pos[0] * sc, v.pos[1] * sc, v.pos[2] * sc);
+    const pos = v.device
+      ? new THREE.Vector3(...v.offset).multiplyScalar(Math.max(1, (v.device === "server" ? 0.6 : 0.84) / camera.aspect)).add(tgt)
+      : new THREE.Vector3(...v.pos).multiplyScalar(sc);
     // A preset is a manual framing, so park the arbiter before moving — otherwise the 700ms tween
     // below and Look's per-frame write fight over camera.position and the preset never arrives.
     // Suspending also pushes the camera back outside controls.minDistance, so the tween's own
@@ -7941,7 +8348,7 @@ function startJourney(THREE, OrbitControls) {
     // NOT arm the 8-second auto-resume, or a shared "#view=3" link would play an unrequested tween
     // and then have its framing silently discarded 8 seconds later.
     Look.suspend("view", { noResume: !animated });
-    if (!animated) {
+    if (!animated || prefersReducedMotion) {
       controls.target.copy(tgt);
       camera.position.copy(pos);
       controls.update();
@@ -7951,6 +8358,7 @@ function startJourney(THREE, OrbitControls) {
     const startCam = camera.position.clone();
     const dur = 700; const t0 = performance.now();
     function step() {
+      if (transition !== viewTransition || Look.mode() !== "manual") return;
       const t = Math.min(1, (performance.now() - t0) / dur);
       const e = easeInOut(t);
       controls.target.lerpVectors(start, tgt, e);
@@ -8210,8 +8618,8 @@ function startJourney(THREE, OrbitControls) {
   }
 
   // Leave the display readable: the request emerges beside the laptop, not over its app window.
-  const CLIENT_POS = new THREE.Vector3(CLIENT_X + 2.3, 1.7, 3);
-  const SERVER_POS = new THREE.Vector3(SERVER_X - 1.2, 1.7, 4);
+  const CLIENT_POS = new THREE.Vector3(CLIENT_X + 3.55, 2.05, 3.9);
+  const SERVER_POS = new THREE.Vector3(SERVER_X - 3.15, 2.05, 4.65);
 
   let _storySafeCache = null, _storySafeDirty = true;
   const _storyPanels = ["scenarioBar", "hud", "inspector"].map(id => document.getElementById(id));
@@ -8224,6 +8632,7 @@ function startJourney(THREE, OrbitControls) {
   }
   if (typeof MutationObserver !== "undefined") {
     _storyMutationObserver = new MutationObserver(invalidateStoryRect);
+    _storyMutationObserver.observe(document.body, { attributes: true, attributeFilter: ["class"] });
     _storyMutationObserver.observe(document.body, { attributes: true, attributeFilter: ["class"] });
     _storyPanels.forEach(panel => _storyMutationObserver.observe(panel, { attributes: true, attributeFilter: ["class", "hidden"] }));
   }
@@ -8243,7 +8652,9 @@ function startJourney(THREE, OrbitControls) {
     const style = getComputedStyle(inspector);
     const panelVisible = style.visibility !== "hidden" && Number(style.opacity) > 0 && panel.left < innerWidth;
     const left = innerWidth > 900 ? 68 : 14;
-    const top = bar.bottom + 14;
+    // Theater mode fades the toolbar out but retains its layout box.
+    const top = document.body.classList.contains("theater") ? innerHeight * 0.032 + 14 :
+      bar.bottom + (innerWidth < 900 || visualMode !== "auto" ? 54 : 14);
     const right = Math.max(left + 120, panelVisible ? panel.left - 14 : innerWidth - 14);
     const rect = { left, top, right, bottom: Math.max(top + 100, hud.top - 14) };
     _storySafeCache = { w: innerWidth, h: innerHeight, rect }; _storySafeDirty = false;
@@ -8315,24 +8726,33 @@ function startJourney(THREE, OrbitControls) {
       const c = s.ctx;
       const w = c.canvas.width, h = c.canvas.height;
       c.clearRect(0, 0, w, h);
-      c.fillStyle = "#080e20"; c.fillRect(0, 0, w, h);
-      c.strokeStyle = color || "#818cf8"; c.lineWidth = 2; c.strokeRect(1, 1, w - 2, h - 2);
+      const bg = c.createLinearGradient(0, 0, w, h);
+      bg.addColorStop(0, "#192742"); bg.addColorStop(1, "#080f22");
+      roundRect(c, 3, 3, w - 6, h - 6, 24);
+      c.fillStyle = bg; c.fill();
+      c.strokeStyle = "#526380"; c.lineWidth = 3; c.stroke();
+      c.fillStyle = color || "#818cf8";
+      roundRect(c, 8, 26, 7, h - 52, 3); c.fill();
       c.textAlign = "left"; c.textBaseline = "middle";
       const draw = (text, y, font, fill) => {
         c.fillStyle = fill; c.font = font;
         let shown = text;
-        if (c.measureText(shown).width > w - 40) {
-          while (shown.length && c.measureText(shown + "…").width > w - 40) shown = shown.slice(0, -1);
+        if (c.measureText(shown).width > w - 50) {
+          while (shown.length && c.measureText(shown + "…").width > w - 50) shown = shown.slice(0, -1);
           shown = shown.trimEnd() + "…";
         }
-        c.fillText(shown, 20, y); // Never stretch type to fit a long sample.
+        c.fillText(shown, 30, y); // Never stretch type to fit a long sample.
         return shown;
       };
       s.text = [
-        draw(title, h * (s.compact ? 0.27 : 0.19), "600 " + (s.compact ? 40 : 46) + "px -apple-system, sans-serif", color || "#a5b4fc"),
-        draw(body, h * (s.compact ? 0.72 : 0.50), "600 " + (s.compact ? 48 : 44) + "px ui-monospace, Menlo, monospace", "#f1f5ff"),
-        s.compact ? "" : draw(note, h * 0.82, "28px -apple-system, sans-serif", "#bac9e4")
+        draw(title, h * (s.compact ? 0.27 : 0.19), "600 " + (s.mesh.isMesh ? 49 : s.compact ? 40 : 38) + "px -apple-system, sans-serif", color || "#a5b4fc"),
+        draw(body, h * (s.compact ? 0.72 : 0.50), "600 " + (s.mesh.isMesh ? 58 : s.compact ? 48 : 44) + "px ui-monospace, Menlo, monospace", "#f1f5ff"),
+        s.compact ? "" : draw(note, h * 0.82, (s.mesh.isMesh ? "41" : "32") + "px -apple-system, sans-serif", "#bac9e4")
       ];
+      if (s.mesh.isMesh) {
+        c.fillStyle="#435c77"; c.fillRect(32,h*0.32,w-64,3);
+        c.fillStyle="#68dfcf"; c.fillRect(32,h*0.32,w*0.21,3);
+      }
       s.tex.needsUpdate = true; s.uploads++;
     }
     function line(name, count, color, parent) {
@@ -8356,6 +8776,11 @@ function startJourney(THREE, OrbitControls) {
     const payload = surface("story-payload", 3.2, 0.9);
     const token = surface("story-handoff", 2.6, 0.73);
     const handoffPath = line("app-packet-path", 24, 0x818cf8);
+    // Keep the carried byte on the path and its full text above the hardware.
+    const byte = new THREE.Mesh(new THREE.OctahedronGeometry(0.13),
+      new THREE.MeshBasicMaterial({ color: 0xaff6ff, toneMapped: false }));
+    byte.name = "handoff-byte";
+    root.add(byte);
     const transportTitle = surface("transport-operation", 3.2, 0.9);
     const ack = surface("transport-ack", 1.7, 0.48);
     const ackPath = line("transport-ack-path", 12, 0x34d399);
@@ -8382,8 +8807,19 @@ function startJourney(THREE, OrbitControls) {
     const mediumLabel = surface("access-link-medium", 2.4, 0.675);
     const accessPoints = Array.from({ length: 28 }, (_, i) => pointOnCable(ROUTER_ENTRY * i / 27).clone());
     const accessCurve = new THREE.CatmullRomCurve3(accessPoints);
-    const accessJacket = new THREE.Mesh(new THREE.TubeGeometry(accessCurve, 48, 0.075, 8, false),
-      new THREE.MeshBasicMaterial({ color: 0xa9652e }));
+    const accessJacket = new THREE.Mesh(new THREE.TubeGeometry(accessCurve, 48, 0.068, 12, false),
+      new THREE.MeshStandardMaterial({ color: 0xa9652e, roughness: 0.58, metalness: 0.08, envMapIntensity: ENV.tray }));
+    const plug = new THREE.Group();
+    plug.position.copy(pointOnCable(0));
+    plug.quaternion.setFromUnitVectors(new THREE.Vector3(1,0,0),pointOnCable(0.006).clone().sub(plug.position).normalize());
+    root.add(plug);
+    fittings(plug,"client-connector",[
+      [0.105,0,0,0.142,0.135,0.183,0xb7c5d6],[0.20,0,0,0.084,0.15,0.19,0x233145],
+      [0.26,0,0,0.02,0.15,0.16,0x394459],[0.30,0,0,0.018,0.15,0.16,0x394459]
+    ]);
+    fittings(plug, "rj45-contacts", Array.from({length:8}, (_,i) =>
+      [0.107,0.071,(i-3.5)*0.021,0.098,0.009,0.012,0xffcb61]));
+    detail(plug,"rj45-latch",new THREE.BoxGeometry(0.16,0.019,0.066),nickel,0.155,-0.092,0).rotation.z = -0.24;
     accessJacket.name = "client-access-link"; root.add(accessJacket);
     const signalGeo = new THREE.BoxGeometry(0.11, 0.10, 0.19);
     const accessSignals = Array.from({ length: 6 }, (_, i) => {
@@ -8392,12 +8828,15 @@ function startJourney(THREE, OrbitControls) {
     });
     const signalTangent = new THREE.Vector3(), signalForward = new THREE.Vector3(0, 0, 1);
     const radio = [];
-    const waveGeo = new THREE.RingGeometry(0.46, 0.49, 40);
+    const waveGeo = new THREE.SphereGeometry(0.49, 36, 8, 0, Math.PI * 2, 0.42, 0.98).rotateX(Math.PI / 2);
     for (let i = 0; i < 3; i++) {
       const mesh = new THREE.Mesh(waveGeo, new THREE.MeshBasicMaterial({
         color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.5, depthWrite: false
       }));
       mesh.name = "wifi-wave-" + i; mesh.visible = false; root.add(mesh); radio.push(mesh);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.483,0.013,5,36),
+        new THREE.MeshBasicMaterial({color:0x8aeaff, transparent:true, depthWrite:false}));
+      rim.position.z = 0.083; mesh.add(rim);
     }
     // The cover becomes transparent only for the physical routing cutaway.
     router.userData.body.material.transparent = true;
@@ -8405,6 +8844,108 @@ function startJourney(THREE, OrbitControls) {
       new THREE.MeshBasicMaterial({ color: 0x102d35 }));
     board.position.set(0, 0.14, 0); board.visible = false; board.name = "router-cutaway-board";
     router.add(board);
+    const pcb = printPanel(board,"router-pcb",1.37,0.77,0,0.026,0,(ctx,w,h)=>{
+      ctx.fillStyle="#063433"; ctx.fillRect(0,0,w,h);
+      ctx.strokeStyle="#3ba594"; ctx.lineWidth=3;
+      for (let i=0;i<15;i++) {
+        const y=30+22*i;
+        for (const side of [-1,1]) {
+          ctx.beginPath(); ctx.moveTo(w/2,y); ctx.lineTo(w/2+side*(135+i*4),y);
+          ctx.lineTo(w/2+side*(175+i*4),y+40); ctx.lineTo(w/2+side*326,y+40); ctx.stroke();
+          ctx.fillStyle="#ecbc6b"; ctx.beginPath(); ctx.arc(w/2+side*326,y+40,5,0,Math.PI*2); ctx.fill();
+        }
+      }
+    });
+    pcb.rotation.x=-Math.PI/2;
+    const chips = [[0,0.075,-0.106,0.35,0.095,0.32,0x141b27]];
+    for (let i=0;i<9;i++) chips.push([(i-4)*0.034,0.14,-0.106,0.018,0.048,0.284,0x96a6b0]);
+    for (const sign of [-1,1]) {
+      chips.push([0.366*sign,0.069,-0.1,0.191,0.068,0.25,0x13182d]);
+      for (let i=0;i<7;i++) chips.push([0.366*sign,0.051,-0.2+i*0.033,0.235,0.025,0.013,0xeab776]);
+    }
+    fittings(board,"router-logic",chips);
+    // Keep each cutaway in device coordinates. Local +Y is the normal to the PCB.
+    function logicCard(parent, name, width, depth) {
+      const card = new THREE.Group();
+      card.name = name;
+      parent.add(card);
+      const silk = printPanel(card,name+"-traces",width,depth,0,0,0,(c,w,h)=>{
+        c.fillStyle="#082e33"; c.fillRect(0,0,w,h);
+        for (let i=0;i<32;i++) {
+          const y = h*(i+1)/34;
+          c.strokeStyle = i%4 ? "#126057" : "#289e93";
+          c.lineWidth=2; c.beginPath(); c.moveTo(14,y);
+          c.lineTo(160+3*i,y); c.lineTo(216+3*i,y+52);
+          c.lineTo(540+4*i,y+52); c.lineTo(576+4*i,y+16); c.lineTo(w-15,y+16); c.stroke();
+          c.fillStyle="#dcac65"; c.fillRect(11,y-3,6,6); c.fillRect(w-18,y+13,6,6);
+        }
+      });
+      silk.rotation.x=-Math.PI/2;
+      const parts = [[0,0.038,0,0.55,0.07,0.5,0x151f2d]];
+      for(let i=0;i<12;i++) parts.push([(i-5.5)*0.041,0.093,0,0.021,0.048,0.416,0xb3c3cf]);
+      for(let i=0;i<4;i++) {
+        parts.push([-0.67+0.086*i,0.055,0,0.051,0.105,0.82,0x207666]);
+        for(let j=0;j<6;j++) parts.push([-0.67+0.086*i,0.112,(j-2.5)*0.13,0.058,0.028,0.108,0x101a2b]);
+      }
+      for(let i=0;i<8;i++) parts.push([0.49+i%2*0.25,0.03,Math.floor(i/2)*0.24-0.36,0.19,0.052,0.18,0x121d31]);
+      fittings(card,name+"-components",parts);
+      return card;
+    }
+    const clientCard = logicCard(laptop,"client-mainboard",3.02,1.93);
+    clientCard.position.set(0,0.121,0);
+    const nic = detail(clientCard,"network-controller",new THREE.BoxGeometry(0.52,0.06,0.46),graphite,1.14,0.05,0.59);
+    printPanel(nic,"nic-id",0.39,0.18,0,0.032,0,(c,w,h)=>{
+      c.fillStyle="#131f2e"; c.fillRect(0,0,w,h); c.fillStyle="#8ffcf0"; c.font="bold 210px monospace"; c.fillText("NIC",200,250);
+    }).rotation.x=-Math.PI/2;
+    const deck = [laptop.userData.keyTray, laptop.userData.keyBatch.mesh,
+      laptop.getObjectByName("laptop-trackpad"),laptop.getObjectByName("laptop-trackpad-rim"),
+      ...laptop.userData.keys.filter(k=>k.parent)];
+    const rackCard = logicCard(server,"compute-module",1.94,1.21);
+    rackCard.rotation.z=Math.PI/2;
+    rackCard.position.set(-0.944,2.1,0);
+    for(let i=0;i<3;i++) {
+      const points=[[0.68,0.06,-0.36],[0.94,0.2,-0.36+i*0.08],[0.93,0.24,0.32+i*0.065],[0.65,0.08,0.38]];
+      const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
+      detail(rackCard,"patch-lead",new THREE.TubeGeometry(curve,24,0.024,6),
+        new THREE.MeshBasicMaterial({color:[0x1b8baa,0xe3874a,0x37517b][i]}),0,0,0);
+    }
+    const stats = surface("simulated-load",1.19,0.52,rackCard,true);
+    stats.mesh.rotation.order="YXZ"; stats.mesh.rotation.x=-Math.PI/2; stats.mesh.rotation.z=-Math.PI/2;
+    stats.mesh.position.set(-0.58,0.16,0);
+    const caps=Array.from({length:6},(_,i)=>[(i%2?1:-1)*0.56,0.091,-0.27+Math.floor(i/2)*0.088,0.035,0.12,0.035,0x9caab4]);
+    fittings(board,"router-capacitors",caps,new THREE.CylinderGeometry(1,1,1,12));
+    fittings(board,"router-memory",[-1,1].map(s=>[s*0.32,0.065,0.19,0.21,0.072,0.12,0x182338]));
+    function bus(card, coords) {
+      const path=new THREE.CatmullRomCurve3(coords.map(p=>new THREE.Vector3(...p)));
+      detail(card,"copper-trace",new THREE.TubeGeometry(path,30,0.009,5),
+        new THREE.MeshBasicMaterial({color:0xb07d47}),0,0,0);
+      const signals=Array.from({length:4},()=>detail(card,"bus-signal",new THREE.SphereGeometry(0.024,8,6),
+        new THREE.MeshBasicMaterial({color:0x65fff6}),0,0,0));
+      return t=>signals.forEach((s,i)=>path.getPointAt((t+i/4)%1,s.position));
+    }
+    const clientBus=bus(clientCard,[[0,0.13,0],[0.39,0.09,0.55],[1.13,0.12,0.73],[1.46,0.03,0.7],[1.8,-0.13,0.7]]);
+    const routerBus=bus(board,[[-0.68,0.22,0.24],[-0.48,0.09,0.22],[0,0.18,0],[0.48,0.09,0.22],[0.68,0.22,0.24]]);
+    const serverBus=bus(rackCard,[[-0.76,0.08,0.48],[0,0.13,0],[0.46,0.08,-0.28],[0.72,0.07,-0.36]]);
+    const beams=[boardLight(board,0.53,1.3),boardLight(clientCard,0.86,1.38),boardLight(rackCard,0.59,1.26)];
+    function showCircuits(inspect,beat,q,back,reduced) {
+      const processing=beat.kind==="process";
+      clientCard.visible=inspect || (beat.side==="client" && beat.layer.n===1 && beat.kind!=="reset");
+      deck.forEach(o=>{o.visible=!clientCard.visible;});
+      rackCard.visible=inspect || processing;
+      stats.mesh.visible=rackCard.visible;
+      const load=processing ? Math.round(9*Math.sin(Math.PI*(reduced ? 0.5 : q))) : 0;
+      if(rackCard.visible) ink(stats,"SIMULATED LOAD","CPU  "+(8+9*load)+"%","RAM  "+(32+4*load)+"%","#5eead4");
+      const time=reduced ? 0.12 : elapsed/1250;
+      for(const beam of beams) if(beam && beam.parent.visible) {
+        beam.material.uniforms.power.value=0.16+0.04*Math.sin(time*5);
+      }
+      if(clientCard.visible) clientBus(beat.kind==="ingest" ? 1-time%1 : time);
+      if(board.visible) routerBus(back ? 1-time%1 : time);
+      if(rackCard.visible) serverBus(time);
+    }
+    // Keep an opaque base and sockets when revealing the board. The cover must not
+    // write depth over the internal signal, transparent traces or silkscreen.
+    router.userData.body.renderOrder = 3;
     const routePath = line("router-selected-trace", 24, 0xfb923c);
     for (let i = 0; i < routePath.count; i++) {
       const p = pointOnCable(ROUTER_ENTRY + (ROUTER_EXIT - ROUTER_ENTRY) * i / (routePath.count - 1));
@@ -8414,19 +8955,22 @@ function startJourney(THREE, OrbitControls) {
     const routeLabel = surface("router-destination-read", 3.0, 0.84375);
     const ports = [];
     for (let i = 0; i < 3; i++) {
-      const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.27),
+      const mesh = new THREE.Mesh(roundedBoxGeo(0.18, 0.17, 0.24, 0.023, 0.008),
         new THREE.MeshBasicMaterial({ color: 0x294354 }));
       mesh.position.set(i === 0 ? -0.67 : 0.67, 0.35, i === 2 ? -0.27 : 0.24);
       mesh.name = ["router-LAN-port", "router-WAN-port", "router-unused-port"][i];
       router.add(mesh); ports.push(mesh);
+      const pins = [[0,0.091,0,0.135,0.01,0.17,0x151d27]];
+      for (let j=0;j<8;j++) pins.push([0,0.103,(j-3.5)*0.019,0.083,0.009,0.009,0xedc465]);
+      fittings(mesh,"port-contacts",pins);
     }
-    const service = surface("rack-service-display", 1.56, 0.95, server, true);
-    service.mesh.position.set(0, 2.07, 0.86);
-    const serviceMeter = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.07, 0.035),
+    const service = surface("rack-service-display", 1.38, 0.88, server, true);
+    service.mesh.position.set(0, 2.07, 0.906);
+    const serviceMeter = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.028, 0.019),
       new THREE.MeshBasicMaterial({ color: 0x818cf8 }));
     serviceMeter.name = "rack-processing-progress";
-    serviceMeter.position.set(0, 1.49, 0.87); serviceMeter.visible = false; server.add(serviceMeter);
-    const servicePort = new THREE.Vector3(SERVER_X, 2.05, 4.89);
+    serviceMeter.position.set(0, 1.55, 0.943); serviceMeter.visible = false; server.add(serviceMeter);
+    const servicePort = new THREE.Vector3(SERVER_X, 2.05, 4.918);
     const state = {
       handoff: { direction: "none", progress: 0 },
       encryption: { mode: "plain", sample: "", displayed: "", illustrative: true },
@@ -8469,6 +9013,7 @@ function startJourney(THREE, OrbitControls) {
       lines.forEach(l => { l.mesh.visible = false; });
       tiles.forEach(t => { t.mesh.visible = false; });
       radio.forEach(m => { m.visible = false; });
+      byte.visible = false;
       nicToken.visible = false;
       board.visible = false;
       router.userData.body.material.opacity = 1;
@@ -8506,8 +9051,10 @@ function startJourney(THREE, OrbitControls) {
         v1.copy(rig.group.position);
         if (!outgoing) { v2.copy(v0); v0.copy(v1); v1.copy(v2); }
         handoffPath.mesh.visible = true; path(handoffPath, v0, v1, 0.42);
-        token.mesh.visible = reduced || (hp > 0 && hp < 1);
-        token.mesh.position.copy(v0).lerp(v1, hp); token.mesh.position.y += Math.sin(hp * Math.PI) * (reduced ? 0 : 0.42);
+        byte.visible = !reduced && hp > 0 && hp < 1;
+        byte.position.copy(v0).lerp(v1, hp);
+        byte.position.y += Math.sin(hp * Math.PI) * 0.42;
+        token.mesh.visible = true;
         ink(token, outgoing ? (response ? "RESPONSE →" : "REQUEST →") : "→ RECEIVED", data, side === "client" ? LAPTOP_APPS[key].title : serviceSpec[0], "#a5b4fc");
         if (outgoing) rig.showCore(true, 0.45 + hp * 0.55, hp);
         else rig.showCore(true, 1 - hp * 0.45, 1 - hp);
@@ -8579,8 +9126,15 @@ function startJourney(THREE, OrbitControls) {
       }
       const cableT = transit ? (back ? 1 - beatEase(beat, localT) : beatEase(beat, localT)) : -1;
       const routeActive = transit && (back ? p >= 0.54 && p <= 0.94 : p <= 0.36);
+      const inspect = visualMode === "xray";
+      const inBoard = back ? (p - 0.54) / 0.4 : p / 0.36;
+      const reveal = inspect ? 1 : routeActive ? (reduced ? 1 : smooth(Math.min(inBoard,1-inBoard)*5)) : 0;
+      board.visible = reveal > 0;
+      router.userData.body.material.depthWrite = !board.visible;
+      router.userData.body.material.opacity = 1 - reveal * 0.88;
+      router.userData.lidGrille.visible = reveal < 0.4;
+      showCircuits(inspect, beat, q, back, reduced);
       if (routeActive) {
-        board.visible = true; router.userData.body.material.opacity = 0.16;
         routePath.mesh.visible = true; routeLabel.mesh.visible = true;
         state.routing.selectedPort = back ? "LAN → client" : "WAN → next hop";
         state.routing.progress = clamp((cableT - ROUTER_ENTRY) / (ROUTER_EXIT - ROUTER_ENTRY));
@@ -8590,10 +9144,19 @@ function startJourney(THREE, OrbitControls) {
           state.routing.selectedPort + " · reframe", "#fdba74");
       }
       cableUniforms.uActive.value = transit || kind === "emit" || n === 1 ? 1 : 0;
-      cableUniforms.time.value = reduced ? 0 : (elapsed / 1000);
+      cableUniforms.packetDir.value = response ? -1 : 1;
+      cableUniforms.time.value = reduced ? 0 : elapsed / 1000;
+      const tint = response ? 0xa78bfa : 0x22d3ee;
+      cableUniforms.flowColor.value.setHex(tint);
+      rig.bitPulse.material.color.setHex(tint);
+      rig.bitPulse.material.emissive.setHex(tint);
+      rig.bitTrail.material.color.setHex(tint);
+      rig.bitTrail.material.emissive.setHex(tint);
+      flowMat.color.setHex(tint);
+      flowMat.emissive.setHex(tint);
       const accessActive = (side === "client" && (n === 1 || kind === "emit")) || (transit && cableT <= ROUTER_ENTRY);
-      accessJacket.visible = medium !== "wireless";
-      accessJacket.material.color.setHex(medium === "fiber" ? 0x1e86b8 : 0xa9652e);
+      plug.visible = accessJacket.visible = medium !== "wireless";
+      accessJacket.material.color.setHex(medium === "fiber" ? 0x1e86b8 : 0xa9652e).convertSRGBToLinear();
       accessSignals.forEach((mesh, i) => {
         mesh.visible = accessActive && medium !== "wireless";
         const t = reduced ? (i + 0.5) / 6 : ((q * 0.8 + i / 6) % 1);
@@ -8610,18 +9173,28 @@ function startJourney(THREE, OrbitControls) {
         for (let i = 0; i < radio.length; i++) {
           const w = radio[i], rt = reduced ? (i + 1) / 4 : ((q * 1.5 + i / 3) % 1);
           w.visible = true; w.position.copy(v0).lerp(v1, back || ingest ? 1 - rt : rt);
-          w.lookAt(v1); w.scale.setScalar(0.45 + rt * 1.25); w.material.opacity = 0.65 * (1 - rt * 0.75);
+          w.lookAt(back || ingest ? v0 : v1);
+          w.scale.setScalar(0.45 + rt * 1.25);
+          w.material.opacity = 0.14 * (1 - rt);
+          w.children[0].material.opacity = 0.86 * (1 - rt * rt);
         }
       }
-      // Same rule tick() applies under full motion; reduced motion used to leave idle dots on the wire.
-      flowDots.forEach(d => { d.visible = cableUniforms.uActive.value > 0 && !(medium === "wireless" && d.userData.t < ROUTER_ENTRY); });
+      // The access hop has its own medium-specific pulses. Keep the backbone in sync
+      // with the shader, including return travel, reverse playback and scrubbing.
+      const distance = cableUniforms.time.value * 0.10;
+      flowDots.forEach((d, i) => {
+        const t = (distance + i / flowDots.length) % 1;
+        d.userData.t = response ? 1 - t : t;
+        d.visible = cableUniforms.uActive.value > 0 && d.userData.t > ROUTER_EXIT;
+        if (d.visible) d.position.copy(pointOnCable(d.userData.t));
+      });
 
       let serviceState = "idle", serviceProgress = 0;
       if (beat.phase === "D") { serviceState = n === 7 ? (q >= 0.84 ? "request received" : "receiving request") : "network input"; }
       else if (kind === "process") { serviceState = q < 0.72 ? "processing" : "response ready"; serviceProgress = reduced ? 1 : smooth(p); }
       else if ("FGHI".indexOf(beat.phase) !== -1) { serviceState = "response sent"; serviceProgress = 1; }
       state.service.name = serviceSpec[0]; state.service.state = serviceState; state.service.progress = serviceProgress;
-      service.mesh.visible = side === "server" && kind !== "reset";
+      service.mesh.visible = (side === "server" && kind !== "reset") || inspectingDevice() === "server";
       ink(service, serviceSpec[0] + " · :" + sc.fields[4].DstPort, serviceState,
         serviceState === "processing" ? serviceSpec[1] : serviceProgress === 1 ? serviceSpec[2] : "request → service → response", "#a5b4fc");
       serviceMeter.visible = kind === "process"; serviceMeter.scale.x = Math.max(0.01, serviceProgress);
@@ -8632,9 +9205,18 @@ function startJourney(THREE, OrbitControls) {
       });
       server.userData.fans.forEach((fan, i) => {
         fan.userData.spinSpeed = kind === "process" && !reduced ? 0.18 : 0;
-        fan.rotation.z = kind === "process" && !reduced ? p * Math.PI * (8 + i) : 0;
+        fan.rotation.z = kind === "process" && !reduced ? p * p * Math.PI * (12 + 2*i) : 0;
       });
-      router.userData.ledMats.forEach((m, i) => { m.emissiveIntensity = routeActive && i === (back ? 0 : 3) ? 1.6 : 0.35; });
+      const lanActive = routeActive || accessActive;
+      const linkLevel = reduced ? 0.85 : 0.8 + 0.32 * Math.sin(elapsed * 0.018);
+      const status = router.userData.ledMats;
+      status[0].emissiveIntensity = medium === "wireless" ? 0 : lanActive ? linkLevel : 0.26;
+      status[1].emissiveIntensity = 0.46;
+      status[2].emissiveIntensity = medium === "wireless" ? (lanActive ? linkLevel : 0.3) : 0;
+      status[3].emissiveIntensity = routeActive ? linkLevel : 0.24;
+      router.userData.antennas.forEach(a => {
+        a.userData.tip.material.emissiveIntensity = status[2].emissiveIntensity;
+      });
       if (kind === "reset") { serviceMeter.visible = false; state.service.state = "idle"; }
     }
     const labelRight = new THREE.Vector3(), labelUp = new THREE.Vector3(), labelFront = new THREE.Vector3();
@@ -8653,11 +9235,11 @@ function startJourney(THREE, OrbitControls) {
         let r = projectedBounds(s.mesh);
         if (r.depth <= 0) { s.mesh.visible = false; return; }
         const maxW = Math.min(safe.right - safe.left, s.compact ? 128 : innerWidth < 600 ? 288 : 360);
-        const minW = s.compact ? Math.min(96, (safe.right - safe.left - 16) / 3) : 0;
+        const minW = s.compact ? Math.min(96, (safe.right - safe.left - 16) / 3) : 225;
         const size = Math.min(maxW / (r.right - r.left), (safe.bottom - safe.top) / (r.bottom - r.top),
           Math.max(1, minW / (r.right - r.left)));
         s.mesh.scale.multiplyScalar(size);
-        if (s === token) return; // The payload must stay on its physical app-to-packet path.
+
         r = projectedBounds(s.mesh);
         const w = r.right - r.left, h = r.bottom - r.top;
         moveToPixels(s.mesh, within((r.left + r.right) / 2, safe.left + w / 2, safe.right - w / 2),
@@ -8669,11 +9251,16 @@ function startJourney(THREE, OrbitControls) {
       const place = (s, x, y, anchor) => {
         s.mesh.position.copy(anchor || rig.group.position).addScaledVector(labelRight, x).addScaledVector(labelUp, y);
       };
-      if (payload.mesh.visible) place(payload, 0, 1.65);
+      if (token.mesh.visible) {
+        place(token, 0, 1.95);
+        const img = rig.dataLabel.material.map.image;
+        rig.dataLabel.scale.set(0.29 * img.width / img.height, 0.29, 1);
+      }
+      if (payload.mesh.visible) place(payload, 0, 1.85);
       if (conversation.mesh.visible) place(conversation, 0, 1.65);
-      if (frameLabel.mesh.visible) place(frameLabel, 0, 1.85);
+      if (frameLabel.mesh.visible) place(frameLabel, 0, 2.39);
       if (transportTitle.mesh.visible) {
-        place(transportTitle, 0, 2.05);
+        place(transportTitle, 0, 2.54);
         tiles.forEach((tile, i) => {
           place(tile.label, (i - 1) * 1.06, 1.08);
           tile.leader.mesh.visible = true;
@@ -8690,23 +9277,61 @@ function startJourney(THREE, OrbitControls) {
       }
       if (mediumLabel.mesh.visible) {
         v0.copy(pointOnCable(frame.phase === "F" || frame.phase === "D" ? 0.96 : ROUTER_ENTRY * 0.5));
-        place(mediumLabel, 0, 1.0, v0);
+        place(mediumLabel, 0, 1.65, v0);
       }
-      if (routeLabel.mesh.visible) { v0.set(-7, 0.4, 4.2); place(routeLabel, 0, 1.65, v0); }
-      ACTIVE_ORDER.forEach((n, i) => {
-        const label = rig.shells[n].label;
-        label.position.copy(labelRight).multiplyScalar(-1.35).addScaledVector(labelUp, -0.5 - i * 0.34);
-        label.scale.set(0.64, 0.24, 1);
-      });
+      if (routeLabel.mesh.visible) { v0.set(-7, 0.4, 4.2); place(routeLabel, 0, 1.62, v0); }
+      const deviceView = inspectingDevice() || visualMode === "xray" || (Look.mode()==="cine" && Look.shot()==="pov");
+      // The oversized teaching model sits over the router during encapsulation.
+      // Keep the physical signal and route path; omit the exploded model in close-ups.
+      rig.group.visible = !deviceView || (rig.bitPulse.visible && Look.shot() !== "pov");
+      if (deviceView) {
+        // Screen-space callouts clamped to the viewport would cover the magnified controls.
+        surfaces.forEach(s => { if (s.mesh.isSprite) s.mesh.visible = false; });
+        ACTIVE_ORDER.forEach(n => { rig.shells[n].label.visible = false; });
+        rig.dataLabel.material.opacity = 0;
+        tiles.forEach(t => { t.leader.mesh.visible = t.mesh.visible = false; });
+        lines.forEach(l => { if (l !== routePath) l.mesh.visible = false; });
+        byte.visible = nicToken.visible = false;
+        return;
+      }
       surfaces.forEach(fit);
-      ACTIVE_ORDER.forEach(n => fit({ mesh: rig.shells[n].label, width: 0.64, height: 0.24, compact: false }));
+      if (mediumLabel.mesh.visible) {
+        // Leave the cable mouth and the pulse unobstructed during the launch and landing.
+        const r = projectedBounds(mediumLabel.mesh);
+        const mid = (safe.left + safe.right) / 2;
+        const inset = (r.right - r.left) / 2;
+        const serverSide = frame.phase === "F" || frame.phase === "D";
+        const x = serverSide ? safe.right - inset : safe.left + inset;
+        moveToPixels(mediumLabel.mesh, innerWidth < 600 ? mid : x, safe.top + (r.bottom - r.top) / 2, r.z);
+      }
+      // A single column on the free side of the packet, sized in CSS pixels. Fitting each
+      // pill separately used to collapse several headers onto one another at the HUD edge.
+      const bounds = projectedBounds(rig.core);
+      if (bounds.depth > 0 && ACTIVE_ORDER.length) {
+        const cx = (bounds.left + bounds.right) / 2, cy = (bounds.top + bounds.bottom) / 2;
+        const units = 2 * bounds.depth * Math.tan(camera.fov * Math.PI / 360) / innerHeight;
+        const row = Math.min(32, (safe.bottom - safe.top) / ACTIVE_ORDER.length);
+        const dir = frame.phase === "D" || frame.phase === "F" ? -1 : 1;
+        const x = within(cx + dir * (1.53 / units + 36), safe.left + 38, safe.right - 38);
+        const y = within(cy, safe.top + row / 2, safe.bottom - row * (ACTIVE_ORDER.length - 0.5));
+        ACTIVE_ORDER.forEach((n, i) => {
+          const label = rig.shells[n].label;
+          if (!label.visible) return;
+          const img = label.material.map.image;
+          const height = Math.min(row - 4, 70 * img.height / img.width);
+          label.scale.set(height * img.width / img.height * units, height * units, 1);
+          moveToPixels(label, x, y + row * i, bounds.z);
+        });
+      }
       if (transportTitle.mesh.visible) {
         const rects = tiles.map(t => projectedBounds(t.label.mesh));
         const widths = rects.map(r => r.right - r.left), height = Math.max(...rects.map(r => r.bottom - r.top));
         const total = widths.reduce((a, b) => a + b, 0) + 16;
         const desiredX = rects.reduce((sum, r) => sum + (r.left + r.right) / 2, 0) / 3;
         const centerX = within(desiredX, safe.left + total / 2, safe.right - total / 2);
-        const centerY = within((rects[1].top + rects[1].bottom) / 2, safe.top + height / 2, safe.bottom - height / 2);
+        const titleBox = projectedBounds(transportTitle.mesh);
+        const rowTop = Math.min(safe.bottom - height, titleBox.bottom + 6);
+        const centerY = within((rects[1].top + rects[1].bottom) / 2, rowTop + height / 2, safe.bottom - height / 2);
         let x = centerX - total / 2;
         tiles.forEach((tile, i) => {
           moveToPixels(tile.label.mesh, x + widths[i] / 2, centerY, rects[i].z);
@@ -8759,6 +9384,7 @@ function startJourney(THREE, OrbitControls) {
           entryT: ROUTER_ENTRY, exitT: ROUTER_EXIT, packetPosition: pos(rig.group) },
         link: { ...state.link, visible: frameLabel.mesh.visible || mediumLabel.mesh.visible || cableUniforms.uActive.value > 0 || radio.some(m => m.visible),
           nicVisible: nicToken.visible, nicPosition: pos(nicToken), radio: radio.map(m => ({ visible: m.visible, position: pos(m), scale: m.scale.x })),
+          direction: cableUniforms.packetDir.value, dotT: flowDots[0].userData.t,
           shaderMedium: cableUniforms.medium.value, shaderActive: cableUniforms.uActive.value, shaderTime: cableUniforms.time.value,
           jacketVisible: accessJacket.visible, jacketColor: accessJacket.material.color.getHex(),
           signals: accessSignals.map(m => ({ visible: m.visible, position: pos(m), scale: m.scale.toArray(), color: m.material.color.getHex() })) },
@@ -8812,6 +9438,8 @@ function startJourney(THREE, OrbitControls) {
     hideOverlay();
     overlayShown = false;
     elapsed = 0;
+    bitRibbon.visible=false;
+    foldEnvelope(TIMELINE[TIMELINE.length - 1],0);
     visualStory.update(TIMELINE[TIMELINE.length - 1], 0);
   }
 
@@ -8989,10 +9617,7 @@ function startJourney(THREE, OrbitControls) {
       const anchor = beat.side === "server" ? SERVER_POS : CLIENT_POS;
       const n = beat.layer.n;
       if (n === 1) {
-        // Glide in from the cable mouth rather than snapping to the anchor. transit_back ends at
-        // pointOnCable(0) = (-9.2, 0.55, 4.7) while CLIENT_POS is (-11, 1.7, 3) — a 2.73-unit
-        // teleport that the splash burst was papering over. Server side is only 0.22 units but
-        // takes the same path so the two arrivals read identically.
+        // Glide from the physical network port to the inspection position.
         _scratchGlide.copy(pointOnCable(beat.side === "client" ? 0 : 1));
         rig.setPosition(_scratchGlide.lerp(anchor, easeOutCubic(Math.min(1, tN / 0.45))));
       } else {
@@ -9067,8 +9692,10 @@ function startJourney(THREE, OrbitControls) {
   function transitHandler(ease, direction, tNorm) {
     const t = direction === 1 ? ease : (1 - ease);
     rig.setPosition(pointOnCable(t));
-    const trailT = direction === 1 ? Math.max(0, t - 0.04) : Math.min(1, t + 0.04);
-    rig.showBitTrail(0.6, pointOnCable(trailT));
+    const trailT = t - direction * 0.043;
+    if (!prefersReducedMotion && trailT > 0 && trailT < 1 && (t < ROUTER_ENTRY || t > ROUTER_EXIT)) {
+      rig.showBitTrail(0.55, pointOnCable(trailT));
+    }
     rig.showBitPulse(1);
     rig.showCore(false);
     rig.showData(0);
@@ -9084,10 +9711,12 @@ function startJourney(THREE, OrbitControls) {
         _scratchQA.setFromUnitVectors(_unitZ, _scratchC.normalize());
         rig.bitPulse.quaternion.copy(_scratchQA);
         // Base scale 1.4 matches where the L1 compose beat leaves the pulse — no pop at handoff
-        rig.bitPulse.scale.set(1.4 * (1 - v * 0.2), 1.4 * (1 - v * 0.2), 1.4 * (1 + v * 1.1));
+        rig.bitPulse.scale.set(1.4 * (1 - v * 0.2), 1.4 * (1 - v * 0.2), 1.4 * (1 + v * 0.64));
       }
     }
-    if (t >= ROUTER_ENTRY && t <= ROUTER_EXIT) rig.bitPulse.scale.setScalar(0.42);
+    // Narrow the pulse progressively on approach to the router cutaway.
+    const blend = Math.min(1, Math.max(0, ROUTER_ENTRY - t, t - ROUTER_EXIT) / 0.022);
+    rig.bitPulse.scale.lerp(_scratchC.setScalar(0.42), 1 - blend * blend * (3 - 2 * blend));
   }
 
   function applyBeat(beat, localT) {
@@ -9107,6 +9736,7 @@ function startJourney(THREE, OrbitControls) {
     });
     const h = beatHandlers[beat.kind];
     if (h) h(beat, ease, localT, tN);
+    foldEnvelope(beat,tN);
     const screenModel = laptopScreenState(beat, localT, scenarioKey, prefersReducedMotion || appMode !== "watch");
     if (screenModel.cacheKey !== laptop.userData.screenModel.cacheKey) {
       laptop.userData.screenModel = screenModel;
@@ -9791,7 +10421,7 @@ function startJourney(THREE, OrbitControls) {
     refreshMenuState();
   }
   function _theaterEligible() {
-    return playing && !textOnlyMode &&
+    return playing && !textOnlyMode && !inDiagram() && visualMenu.hidden &&
       !document.querySelector(".modal.show") &&
       !overlay.classList.contains("show") &&
       !document.querySelector(".drawer-open");
@@ -10326,6 +10956,7 @@ function startJourney(THREE, OrbitControls) {
     // fired (rare iframe / window-manager edge cases), catch it here on the next frame.
     const curSig = window.innerWidth + "x" + window.innerHeight;
     if (curSig !== _lastViewportSig) handleResize();
+    if (inDiagram()) { drawDiagram(dt); return; }
 
     if (playing && !document.hidden) {
       const adv = dt * speedMul * direction;
@@ -10388,34 +11019,23 @@ function startJourney(THREE, OrbitControls) {
       if (Math.abs(rig.group.rotation.y) < 0.001) rig.group.rotation.y = 0;
     }
 
-    // Particle trail — only visible during transit phases
+    wake.visible = false;
     if (beat.kind === "transit_out" || beat.kind === "transit_back") {
-      const ease  = beatEase(beat, beatT);   // transit now runs on outQuad — a hardcoded
-                                            // easeInOut here would desync the trail from the packet
-      const headT = beat.kind === "transit_out" ? ease : (1 - ease);
-      const dirSign = beat.kind === "transit_out" ? -1 : 1;
-      for (let i = 0; i < trailParticles.length; i++) {
-        const offset = (i + 1) * 0.014;
-        let partT = headT + dirSign * offset;
-        partT = Math.max(0, Math.min(1, partT));
-        trailParticles[i].position.copy(pointOnCable(partT));
-        const fade = 1 - i / trailParticles.length;
-        trailParticles[i].material.opacity = fade * 0.75;
-        trailParticles[i].visible = true;
-        // Color the trail to match the current packet flow tint
-        trailParticles[i].material.color.copy(cableUniforms.flowColor.value);
-      }
-      // Light the fiber where the pulse is (cable-shader wake follows the packet)
+      const ease = beatEase(beat, beatT);
+      const headT = beat.kind === "transit_out" ? ease : 1 - ease;
+      const tailT = headT - cableUniforms.packetDir.value * wakeLength;
+      const first = Math.max(0, Math.floor(Math.min(headT, tailT) * wakeSegments));
+      const last = Math.min(wakeSegments, Math.ceil(Math.max(headT, tailT) * wakeSegments));
+      wakeGeo.setDrawRange(first * wakeSides * 6, (last - first) * wakeSides * 6);
+      wake.visible = !prefersReducedMotion && appMode === "watch" && last > first;
       cableUniforms.packetT.value = headT;
-      cableUniforms.packetDir.value = -dirSign;
       // Router constellation flares as the packet passes through the heart of the mesh
       if (cloud.userData.nodeMat) {
         const nearCloud = Math.max(0, 1 - Math.abs(headT - 0.5) * 7);
-        cloud.userData.nodeMat.emissiveIntensity = 0.5 + nearCloud * 1.4;
+        cloud.userData.nodeMat.emissiveIntensity = 0.5 + nearCloud * 0.68;
       }
     } else {
       // Fade out quickly when not in transit
-      trailParticles.forEach(p => { p.material.opacity = 0; p.visible = false; });
       cableUniforms.packetT.value = -1;
       if (cloud.userData.nodeMat && cloud.userData.nodeMat.emissiveIntensity > 0.5) {
         cloud.userData.nodeMat.emissiveIntensity = damp(cloud.userData.nodeMat.emissiveIntensity, 0.5, 7.67, dt);
@@ -10424,7 +11044,7 @@ function startJourney(THREE, OrbitControls) {
     // Node halos and the stage pool follow the same flare, so the whole constellation lights up.
     if (cloud.userData.nodeMat) {
       const flare = cloud.userData.nodeMat.emissiveIntensity - 0.5;   // 0 idle .. 1.4 packet inside
-      if (cloud.userData.nodeGlow) cloud.userData.nodeGlow.material.opacity = 0.26 + flare * 0.3;
+      if (cloud.userData.nodeGlow) cloud.userData.nodeGlow.material.opacity = 0.21 + flare * 0.26;
       if (cloudPool) cloudPool.material.opacity = 0.09 + flare * 0.06;
     }
 
@@ -10448,10 +11068,6 @@ function startJourney(THREE, OrbitControls) {
         hudCaption.innerHTML = wrapGlossary(beat.caption) +
           ' <span style="color:var(--L4);font-weight:600">(' +
           (/QUIC|TCP/i.test(scenario.fields[4].Protocol) ? "retransmit #" : "datagram lost; no transport retry #") + _impairCount + ')</span>';
-      } else {
-        // Restore green
-        rig.bitPulse.material.color.setHex(0x34d399);
-        rig.bitPulse.material.emissive.setHex(0x34d399);
       }
     }
 
@@ -10468,38 +11084,17 @@ function startJourney(THREE, OrbitControls) {
 
     // Ambient motion — gated on prefers-reduced-motion
     if (!prefersReducedMotion) {
-      // Cable signal time is owned by visualStory, so pausing and seeking reproduce the signal.
-      // Tint flow color toward current layer (subtle)
-      if (beat.kind === "compose" || beat.kind === "ingest" || beat.kind === "emit") {
-        _scratchColorA.setHex(beat.layer.color);
-        dampV(cableUniforms.flowColor.value, _scratchColorA, 3.08, dt);
-      } else {
-        _scratchColorA.setHex(0x38bdf8);
-        dampV(cableUniforms.flowColor.value, _scratchColorA, 2.45, dt);
-      }
-      // Cable flow
-      flowDots.forEach((d, i) => {
-        d.userData.t = ((elapsed * 0.00010) + i / flowDots.length) % 1;
-        d.position.copy(pointOnCable(d.userData.t));
-        d.visible = cableUniforms.uActive.value > 0 && !(cableUniforms.medium.value === 2 && d.userData.t < ROUTER_ENTRY);
-      });
+      // Cable and flow dots are driven by visualStory.update.
       // Cloud motion — the router constellation slowly rotates; light pulses travel its links
-      cloud.rotation.y += 0.036 * speedMul * dt * 0.001;   // 0.036 rad/s (was 0.0006/frame, dt-free)
-      if (cloud.userData.linkUniforms) cloud.userData.linkUniforms.uTime.value += dt * speedMul * 0.001;
+      cloud.rotation.y = 0.036 * elapsed * 0.001;
+      if (cloud.userData.linkUniforms) cloud.userData.linkUniforms.uTime.value = elapsed * 0.001;
       // Volumetric halo time uniform — drives the cheap sin-based "noise" inside the cloud halo shader
-      if (cloud.userData.haloUniforms) cloud.userData.haloUniforms.time.value += dt * speedMul * 0.0008;
+      if (cloud.userData.haloUniforms) cloud.userData.haloUniforms.time.value = elapsed * 0.0008;
       // Stars subtle rotation
       stars.rotation.y += 0.0036 * speedMul * dt * 0.001;  // 0.0036 rad/s (was 0.00006/frame, dt-free)
       // Dust drifts slowly across the volume and wraps, so the air never looks frozen.
       motes.position.x = ((ts * 0.00022) % 6) - 3;
       motes.position.y = Math.sin(ts * 0.00013) * 0.35;
-    } else {
-      // Reduced motion: still snap flow-dots to the curve at static positions on first frame,
-      // but don't animate them. Snap once.
-      if (!_flowDotsPlaced) {
-        flowDots.forEach(d => { d.position.copy(pointOnCable(d.userData.t)); });
-        _flowDotsPlaced = true;
-      }
     }
 
     // The controller owns routing LEDs. Antennas stay still outside the wireless access beat.
@@ -10515,8 +11110,14 @@ function startJourney(THREE, OrbitControls) {
       const hs = server.userData.ledHalos;
       const _c = _scratchColorA;
       server.userData.leds.forEach(function (led, i) {
-        const m = server.userData.ledMats[led.userData.row];
-        _c.copy(m.color).multiplyScalar(Math.min(2.2, m.emissiveIntensity) * 0.32);
+        const m = led.material;
+        const {row, col} = led.userData;
+        if (col === 2) m.emissiveIntensity = 0.55;
+        if (col === 1) {
+          const busy = beat.side === "server" || beat.kind.startsWith("transit");
+          m.emissiveIntensity = busy && (prefersReducedMotion || (Math.floor(elapsed / 140) + row * 3) % 7 < 2) ? 1.2 : 0.08;
+        }
+        _c.copy(m.emissive).multiplyScalar(Math.min(2.2, m.emissiveIntensity) * 0.32);
         hs.setColorAt(i, _c);
       });
       if (hs.instanceColor) hs.instanceColor.needsUpdate = true;
@@ -10524,13 +11125,14 @@ function startJourney(THREE, OrbitControls) {
 
     // Fans and the selected service's LEDs follow visualStory's bounded processing stage.
 
-    // Laptop "typing" — animate a few random keys when compose is at client (Phase A)
+    // A single keystroke at a time during the application beat.
     if (laptop.userData.keys && (beat.kind === "compose" && beat.side === "client") && !prefersReducedMotion) {
       laptop.userData._keysSettled = false;
-      laptop.userData.keys.forEach((k, i) => {
-        const phase = elapsed * 0.006 + i * 0.31;
-        const lit = (Math.sin(phase) + Math.sin(phase * 0.7 + 1.3)) * 0.5; // chaotic
-        if (lit > 0.85) {
+      const frame = laptop.userData.screenModel.frame;
+      const glyph = typedAddress(scenarioKey, frame).slice(-1).toUpperCase();
+      const key = frame === 16 ? 35 : glyph ? laptop.userData.legends.indexOf(glyph) : -1;
+      laptop.userData.keys.forEach(k => {
+        if (beat.layer.n === 7 && k.userData.rowCol === key && beatT < 655 && appMode === "watch") {
           k.material.emissive.setHex(0x38bdf8);
           k.material.emissiveIntensity = 0.6;
           k.position.y = 0.145; // depressed
@@ -10570,7 +11172,16 @@ function startJourney(THREE, OrbitControls) {
     // Emission belongs to edges, not a white filled center. Every glow follows reveal opacity.
     const coreVis = rig.core.visible ? rig.core.material.opacity : 0;
     const emissionT = prefersReducedMotion ? 0 : elapsed * 0.001;
-    rig.core.material.emissiveIntensity = 0.22;
+    // A slow tumble reveals the facets. Derive it from playback so reverse and seek agree.
+    const crystalTime = appMode === "watch" ? emissionT : 0;
+    bitRibbon.visible=coreVis>0.05 && (beat.layer.n===1 || beat.layer.n===7 || visualMode==="follow");
+    if(bitRibbon.visible) {
+      bitRibbon.material.opacity=coreVis*0.58;
+      bitRibbon.rotation.y=crystalTime*1.1;
+      bitRibbon.scale.setScalar(rig.core.scale.x);
+    }
+    rig.core.rotation.set(0.32 + 0.27 * Math.sin(crystalTime * 1.8), crystalTime * 0.84, 0.18);
+    rig.core.material.emissiveIntensity = 0.12 + 0.04 * Math.sin(crystalTime * 3);
     rig.bitPulse.material.emissiveIntensity = 0.85;
     rig.halo.scale.setScalar(rig.haloBaseScale);
     rig.halo.material.opacity = 0.10 * Math.max(coreVis, rig.bitPulse.material.opacity * 0.5);
@@ -10617,6 +11228,8 @@ function startJourney(THREE, OrbitControls) {
         else ca = CA_BASE + (CA_PULSE - CA_BASE) * (_caPulse.gain || 1) * Math.sin(Math.min(1, caT) * Math.PI);
       }
       gradePass.uniforms.uAberration.value = damp(gradePass.uniforms.uAberration.value, ca, 17.26, dt);
+      gradePass.uniforms.uTravel.value = !prefersReducedMotion && playing && beat.kind.startsWith("transit")
+        ? Math.min(0.024, speedMul * (visualMode === "pov" ? 0.021 : 0.009)) : 0;
     }
 
     // Exposure, lights, fog and grade follow the act (Phase 30).
@@ -10648,7 +11261,7 @@ function startJourney(THREE, OrbitControls) {
     }
 
     // Mouse parallax — manual mode only. In cine mode Look owns controls.target.
-    if (Look.mode() === "manual" && !prefersReducedMotion) {
+    if (Look.mode() === "manual" && !inspectingDevice() && !prefersReducedMotion) {
       const parX =  _mouseNorm.x * 0.28;
       const parY = -_mouseNorm.y * 0.18;
       controls.target.x = damp(controls.target.x, parX, 0.30, dt);
@@ -10669,12 +11282,13 @@ function startJourney(THREE, OrbitControls) {
     controls.update();
     Look.update(beat, ts, dt);
     visualStory.layout();
+    if (Look.mode() === "cine" && Look.shot() === "pov") wake.visible=false;
     // After Look has written the final pose — the fade is a function of the camera's real distance.
     updateDeviceLabels();
 
     // Camera shake — apply offset, render, then subtract so controls don't drift
     if (_shake) {
-      if (ts >= _shake.until) {
+      if (ts >= _shake.until || Look.shot() === "pov") {
         _shake = null;
         _shakeOffset.set(0, 0, 0);
       } else {
@@ -10773,7 +11387,7 @@ function startJourney(THREE, OrbitControls) {
 
     if (hovered) {
       htTitle.textContent = hovered.userData.hover.title;
-      htBody.textContent = hovered.userData.hover.body;
+      htBody.textContent = hovered.userData.hover.body + " Click for a close-up.";
       hoverTip.style.left = (e.clientX + 14) + "px";
       hoverTip.style.top = (e.clientY + 14) + "px";
       hoverTip.classList.add("show");
@@ -10821,34 +11435,27 @@ function startJourney(THREE, OrbitControls) {
     if (e.target.closest("dfn.g")) hoverTip.classList.remove("show");
   });
 
-  // Click → focus
-  canvas.addEventListener("click", (e) => {
-    if (e.detail === 0) return;
-    if (lastHovered) {
-      const target = new THREE.Vector3();
-      lastHovered.getWorldPosition(target);
-      animateCameraTo(target);
+  // Pick at release so a touch works without a preceding hover. Ignore orbit drags.
+  let pressX = 0, pressY = 0;
+  canvas.addEventListener("click", e => {
+    if (e.detail === 0 || Math.hypot(e.clientX-pressX,e.clientY-pressY) > 6) return;
+    onPointerMove(e);
+    hoverTip.classList.remove("show");
+    if (!lastHovered) return;
+    const type = lastHovered.userData.type;
+    const next = VIEWS.findIndex(v => v.device === type);
+    if (next < 0) {
+      // Keep the network constellation centered when picked.
+      viewIdx = 0;
+      applyView(viewIdx, true, { name: "Internet", device: "cloud", target: [0,3.5,0], offset: [2,3,7] });
+    } else if (viewIdx === next && cinematicMode) {
+      Look.resume();
+    } else {
+      viewIdx = next;
+      applyView(next);
     }
+    writeUrlState();
   });
-
-  function animateCameraTo(target) {
-    Look.suspend("focus");   // click-to-focus is a manual framing; arms the 8s auto-resume
-    const start = controls.target.clone();
-    const startCam = camera.position.clone();
-    // Compute new camera position offset from target
-    const offset = startCam.clone().sub(start);
-    const newCam = target.clone().add(offset.setLength(Math.max(controls.minDistance + 2, offset.length() * 0.7)));
-    const dur = 700; const t0 = performance.now();
-    function step() {
-      const t = Math.min(1, (performance.now() - t0) / dur);
-      const e = easeInOut(t);
-      controls.target.lerpVectors(start, target, e);
-      camera.position.lerpVectors(startCam, newCam, e);
-      controls.update();
-      if (t < 1) requestAnimationFrame(step);
-    }
-    step();
-  }
 
   // ---------- Controls wiring ----------
   const btnPlay = document.getElementById("btnPlay");
@@ -10866,7 +11473,6 @@ function startJourney(THREE, OrbitControls) {
   let impairmentOn = false;
   let _lastImpairFlash = 0;
   let _impairCount = 0;
-  let _flowDotsPlaced = false;
 
   /** Camera shake state — triggers a brief (~200ms) decaying offset on phase change. */
   let _shake = null; // { start, until, mag }
@@ -11032,6 +11638,8 @@ function startJourney(THREE, OrbitControls) {
   }
   /** Restart from Phase A · L7 compose. Resets loop counter + URL state. */
   function restart() {
+    // Don't charge the restart for time spent rendering the previous shot.
+    lastTs = performance.now();
     beatIdx = 0; beatT = 0; elapsed = 0; loopCount = 1;
     resetForLoop();
     playing = true; setPlayBtn(true);
@@ -11129,6 +11737,9 @@ function startJourney(THREE, OrbitControls) {
     cont.style.bottom = (base + (h > 4 ? h + 10 : 0)) + "px";
   }
   window.addEventListener("resize", positionStateChips);
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(positionStateChips).observe(hudPanel);
+  }
 
   // ---------- Look table: exposure, lights and grade follow the act ----------
   /**
@@ -11247,6 +11858,14 @@ function startJourney(THREE, OrbitControls) {
     /** Which shot a beat belongs to. Phase H deliberately differs from Phase A: the return journey
      *  used to be framed from the identical angle 31 seconds later, which reads as a repeat. */
     function shotKeyFor(beat) {
+      if (visualMode === "xray") {
+        if (beat.kind.startsWith("transit")) return "board";
+        return beat.side === "server" || beat.kind === "process" ? "rack" : "nic";
+      }
+      if ((visualMode === "follow" || visualMode === "pov") && beat.kind.startsWith("transit")) {
+        return prefersReducedMotion ? "establish" : visualMode === "follow" ? "chase" : "pov";
+      }
+      if (!prefersReducedMotion && visualMode === "follow" && (beat.kind === "compose" || beat.kind === "ingest")) return "packet";
       switch (beat.phase) {
         case "A": return beat.layer.n === 1 ? "launch" : "A";
         case "B": return "launch";
@@ -11267,15 +11886,37 @@ function startJourney(THREE, OrbitControls) {
       const s = scale();
       let fov = BASE_FOV;
       switch (key) {
+        case "packet":
+          _focus.copy(rig.group.position); _off.set(1.8,1.9,6.6); fov=48; break;
+        case "nic":
+          _focus.set(CLIENT_X+0.47,0.82,4.14); _off.set(1.2,3.8,2.4); fov=40; break;
+        case "board":
+          _focus.set(-7,0.38,4); _off.set(0.28,2.46,1.62); fov=43; break;
+        case "rack":
+          _focus.set(SERVER_X-0.64,2.06,4.1); _off.set(-4.36,0.8,2.81); fov=42; break;
+        case "chase": case "pov": {
+          const t=cableLegT(beat), sign=beat.kind==="transit_back" ? -1 : 1;
+          _eye.copy(pointOnCable(t));
+          _tmp.copy(pointOnCable(Math.min(1,t+0.028)));
+          _tmp.sub(pointOnCable(Math.max(0,t-0.028))).normalize().multiplyScalar(sign);
+          _focus.copy(_eye).addScaledVector(_tmp,key==="pov" ? 1.65 : 0.42);
+          if(key==="pov") {
+            _eye.y+=0.36; _focus.y+=0.19;
+            return 76;
+          }
+          _eye.addScaledVector(_tmp,-2.8*s);
+          _eye.y+=1.46*s; _eye.z+=1.27*s;
+          return 59;
+        }
         case "A":
           _focus.copy(CLIENT_POS);
-          _focus.x -= beat.layer.n === 7 ? 1.6 : 0.25;
-          if (beat.layer.n !== 7) _focus.y += 0.6;
-          _off.set(3.0, 2.9, 8.6);
+          _focus.x -= innerWidth < 700 ? 1.35 : 0.86;
+          _focus.y += 0.21;
+          _off.set(2.4, 3.05, 9.65);
           fov = 46; break;
         case "routeOut": case "routeBack":
-          _focus.set(-7, 1.2, 4.2);
-          _off.set(key === "routeOut" ? 1.8 : -1.8, 3.3, 7.0);
+          _focus.set(-7, 0.68, 4.17);
+          _off.set(key === "routeOut" ? 1.15 : -1.15, 2.8, 3.32);
           fov = 46; break;
         case "launch":
           _focus.copy(pointOnCable(0.06));
@@ -11297,22 +11938,22 @@ function startJourney(THREE, OrbitControls) {
         // the constellation for a beat, then pulls back out to the follow shot.
         case "cloud":
           _focus.copy(rig.group.position);
-          _off.set(2.2, 1.1, 4.2); fov = 58; break;
+          _off.set(2.1, 1.55, 5.3); fov = 58; break;
         case "D":
-          _focus.copy(SERVER_POS).y += 0.6;
-          _off.set(lerp(-3.8, -3.4, p), lerp(2.6, 2.3, p), lerp(8.8, 8.0, p));
+          _focus.copy(SERVER_POS).add(_tmp.set(1.95, 0.22, 0));
+          _off.set(lerp(-3.8, -3.4, p), lerp(2.6, 2.3, p), lerp(10.2, 9.6, p));
           fov = 46; break;
         case "E":
           _focus.set(SERVER_X, 2.1, 4.8);
-          _off.set(-1.8, 0.8, 5.2); fov = 40; break;
+          _off.set(-4.65, 1.15, 6.1); fov = 45; break;
         case "F":
-          _focus.copy(SERVER_POS);
+          _focus.copy(SERVER_POS).add(_tmp.set(1.95, 0.22, 0));
           _off.set(-5, 3.4, 9); fov = 48; break;
         case "H":
           _focus.copy(CLIENT_POS);
-          _focus.x -= beat.layer.n === 7 ? 1.6 : 0.25;
-          if (beat.layer.n !== 7) _focus.y += 0.6;
-          _off.set(3.8, 2.0, 7.8); fov = 44; break;
+          _focus.x -= innerWidth < 700 ? 1.35 : 0.86;
+          _focus.y += 0.21;
+          _off.set(3.85, 2.1, 9.7); fov = 44; break;
         case "I": {
           // Dolly-zoom: pull the lens wider exactly as fast as the body moves in, so the laptop
           // holds its size on screen while the room falls away behind it. The end fov is COMPUTED
@@ -11327,8 +11968,12 @@ function startJourney(THREE, OrbitControls) {
           break;
         }
         default:
-          _focus.set(0, 1.5, 1);
-          _off.set(0, 16.1, 27.3); break;
+          // Fit both endpoints into the area left by the inspector in the static overview.
+          const area = storySafeRect();
+          const width = Math.max(160, area.right - area.left);
+          const span = Math.max(30, 30 * innerWidth / width);
+          _focus.set((innerWidth - area.left - area.right) * span / (2 * innerWidth), 1.5, 1);
+          _off.set(0, 0.51, 0.86).multiplyScalar(Math.max(31.7, span / (2 * s * camera.aspect * Math.tan(BASE_FOV * DEG / 2)) + 3)); break;
       }
       _eye.copy(_focus).addScaledVector(_off, s);
       return fov;
@@ -11410,11 +12055,15 @@ function startJourney(THREE, OrbitControls) {
         return reason;
       },
 
-      resume: function () { _mode = "cine"; _shot = ""; _move = null; _started = false; _resumeAt = 0; },
+      resume: function () {
+        if (VIEWS[viewIdx].device) { viewIdx = 0; writeUrlState(); }
+        _mode = "cine"; _shot = ""; _move = null; _started = false; _resumeAt = 0;
+      },
 
       /** Called once per frame, AFTER controls.update(). */
       update: function (beat, ts, dt) {
         if (_mode === "manual") {
+          if (inspectingDevice() && !playing && _resumeAt) _resumeAt = ts + 8000;
           if (_resumeAt && cinematicMode && ts >= _resumeAt) this.resume();
           else return;
         }
@@ -11423,26 +12072,39 @@ function startJourney(THREE, OrbitControls) {
         const rawKey = shotKeyFor(beat);
         const key = prefersReducedMotion ? rmSubstitute(rawKey) : rawKey;
 
+        if (key === "pov" || key === "chase") {
+          this.cut(beat);
+          return;
+        }
+
         if (key !== _shot || !_started) {
           if (prefersReducedMotion) { this.cut(beat); return; }   // cuts, never moves
           const fromFov = _curFov;
-          _fromEye.copy(_started ? camera.position : _curEye.copy(camera.position));
-          _fromFocus.copy(_started ? controls.target : _curFocus.copy(controls.target));
+          // Start from the last rendered pose, before OrbitControls clamped the radius.
+          _fromEye.copy(_started ? _curEye : _curEye.copy(camera.position));
+          _fromFocus.copy(_started ? _curFocus : _curFocus.copy(controls.target));
           resolve(key, beat, 0);
           // Speed-limited, not fixed: a 22-unit cross-stage move and a 3-unit nudge used to take
           // exactly 1500ms each, so long moves crawled and short ones snatched. Also clamped to the
           // host beat's remaining wall-clock — Phase J is 700ms and a 1800ms move would never land.
           const pathLen = _tmp.copy(_eye).sub(_fromEye).length();
-          const beatLeft = Math.max(120, (beat.duration - beatT) / Math.max(0.1, speedMul));
+          const beatLeft = Math.max(120, (direction > 0 ? beat.duration - beatT : beatT) / Math.max(0.1, speedMul));
+          const tracking = key === "cloud" || key === "follow" || key === "followBack";
           const dur = Math.min(
-            Math.min(1800, Math.max(550, (pathLen / 12) * 1000)) / Math.min(3, Math.max(1, speedMul)),
+            Math.min(tracking ? 640 : 1800, Math.max(550, (pathLen / 12) * 1000)) / Math.min(3, Math.max(1, speedMul)),
             beatLeft
           );
           _move = { start: ts, duration: dur, fromFov: fromFov };
           _shot = key; _started = true; _frozen = null;
         }
 
-        if (_frozen) return;   // reduced motion: pose already written at the cut, hold it exactly
+        // OrbitControls can clamp the radius even while paused. Restore the locked shot.
+        if (_frozen && prefersReducedMotion) {
+          if (key === "establish") this.cut(beat);
+          else applyPose(_curFov);
+          return;
+        }
+        _frozen = null;
 
         // Two different progresses, and conflating them was the bug. `moveProg` drives the blend
         // out of the previous shot. `prog` is what a dollying shot interpolates its framing along —
@@ -11456,7 +12118,8 @@ function startJourney(THREE, OrbitControls) {
         const targetFov = resolve(key, beat, prog);
 
         if (_move) {
-          const e = moveProg < 0.5 ? 4 * moveProg * moveProg * moveProg : 1 - Math.pow(-2 * moveProg + 2, 3) / 2;
+          // Quintic easing keeps acceleration continuous at the entrance, midpoint and exit.
+          const e = moveProg ** 3 * (10 + moveProg * (6 * moveProg - 15));
           _curEye.lerpVectors(_fromEye, _eye, e);
           _curFocus.lerpVectors(_fromFocus, _focus, e);
           _curFov = lerp(_move.fromFov, targetFov, e);
@@ -11467,8 +12130,10 @@ function startJourney(THREE, OrbitControls) {
           const driftX = movingSubject ? Math.sin(ts * 0.00021) * 0.18 : 0;
           const driftY = movingSubject ? Math.sin(ts * 0.00017 + 1.3) * 0.12 : 0;
           _eye.x += driftX; _eye.y += driftY;
-          dampV(_curEye, _eye, 3.08, dt);
-          dampV(_curFocus, _focus, 3.08, dt);
+          // Track fast subjects closely enough to keep them in frame during the fly-through.
+          const followRate = movingSubject ? 12 * Math.max(1, speedMul) : 3.08;
+          dampV(_curEye, _eye, followRate, dt);
+          dampV(_curFocus, _focus, followRate, dt);
           _curFov = damp(_curFov, targetFov, 4.0, dt);
         }
         applyPose(_curFov);
@@ -11476,6 +12141,298 @@ function startJourney(THREE, OrbitControls) {
     };
   })();
 
+  // Alternate views share the renderer. While a diagram is open its own clock runs
+  // independently, preserving the lesson's beat, camera and play/pause state.
+  const visualTools=document.getElementById("visualTools");
+  const visualToggle=document.getElementById("visualToggle");
+  const visualMenu=document.getElementById("visualMenu");
+  const visualDiagram=document.getElementById("visualDiagram");
+  const diagramInfo=document.getElementById("diagramInfo");
+  const explodeTools=document.getElementById("explodeTools");
+  const routeTools=document.getElementById("routeTools");
+  const routeTime=document.getElementById("routeTime");
+  const routePlay=document.getElementById("routePlay");
+  const diagrams={};
+  let diagram=null;
+  function inDiagram() { return !!diagram; }
+  function showVisualMenu(open) {
+    visualMenu.hidden=!open;
+    visualToggle.setAttribute("aria-expanded",String(open));
+    if(open) visualMenu.querySelector('[aria-pressed="true"]').focus();
+  }
+  function positionVisualTools() {
+    const bottom=document.getElementById("appBar").getBoundingClientRect().bottom;
+    visualTools.style.setProperty("--bar-edge",bottom+"px");
+  }
+  const barObserver=window.ResizeObserver && new ResizeObserver(positionVisualTools);
+  if(barObserver) barObserver.observe(document.getElementById("appBar"));
+  positionVisualTools();
+  visualTools.hidden=false;
+  visualToggle.onclick=()=>showVisualMenu(visualMenu.hidden);
+  document.addEventListener("pointerdown",e=>{
+    if(!visualMenu.hidden && !visualTools.contains(e.target)) showVisualMenu(false);
+  });
+  visualTools.addEventListener("focusout",e=>{
+    if(e.relatedTarget && !visualTools.contains(e.relatedTarget)) showVisualMenu(false);
+  });
+  function selectVisual(mode) {
+    showVisualMenu(false);
+    visualToggle.focus();
+    if(mode==="globe" || mode==="exploded") {
+      const globe=mode==="globe";
+      if(!diagrams[mode]) diagrams[mode]=globe ? makeAtlas() : makeExploded();
+      diagram=diagrams[mode];
+      document.getElementById("diagramKicker").textContent=globe ? "Illustrative routes" : LAPTOP_APPS[scenarioKey].title;
+      document.getElementById("diagramTitle").textContent=globe ? "Across the Atlantic" : "Packet headers";
+      routeTools.hidden=!globe; explodeTools.hidden=globe;
+      diagram.open();
+      document.body.classList.add("diagram-open");
+      visualDiagram.showModal();
+      return;
+    }
+    const cinema=mode==="cinema";
+    visualMode=cinema ? "auto" : mode;
+    visualMenu.querySelectorAll("button").forEach(button=>{
+      const active=button.dataset.visual===visualMode;
+      button.setAttribute("aria-pressed",String(active));
+      if(active) document.getElementById("visualName").textContent=visualMode==="auto" ? "Views" : button.firstChild.textContent;
+    });
+    document.getElementById("deviceTools").hidden=visualMode!=="xray";
+    document.getElementById("rideSignal").hidden=visualMode!=="pov" && visualMode!=="follow";
+    invalidateStoryRect();
+    cinematicMode=true; viewIdx=0; viewTransition++;
+    Look.resume(); syncCinemaBtn(); renderStateChips(); writeUrlState();
+    if(cinema) enterTheater();
+  }
+  visualMenu.addEventListener("click",e=>{
+    const button=e.target.closest("[data-visual]");
+    if(button) selectVisual(button.dataset.visual);
+  });
+  document.getElementById("deviceTools").onclick=e=>{
+    if(!e.target.dataset.device) return;
+    viewIdx=Number(e.target.dataset.device);
+    const preset=VIEWS[viewIdx];
+    const offset=viewIdx===6 ? [-4.3,1.1,3.8] : viewIdx===5 ? [0.26,2.4,1.8] : [1.32,4,2.62];
+    applyView(viewIdx,true,{...preset,offset}); writeUrlState();
+  };
+  document.getElementById("rideSignal").onclick=()=>{
+    if(overlayShown) { hideOverlay(); overlayShown=false; }
+    const forward=direction>0;
+    jumpToBeatIndex(TIMELINE.findIndex(b=>b.kind===(forward ? "transit_out" : "transit_back")));
+    if(!forward) { beatT=TIMELINE[beatIdx].duration-1; elapsed+=beatT; }
+    cinematicMode=true; syncCinemaBtn(); Look.resume(); togglePlay();
+  };
+  document.getElementById("diagramClose").onclick=()=>visualDiagram.close();
+  visualDiagram.addEventListener("close",()=>{
+    diagram=null;
+    document.body.classList.remove("diagram-open");
+    lastTs=performance.now(); visualToggle.focus();
+  });
+  function drawDiagram(dt) {
+    const encoding=renderer.outputEncoding, mapping=renderer.toneMapping;
+    const cam=diagram.camera;
+    cam.aspect=innerWidth/innerHeight;
+    diagram.update(dt);
+    cam.updateProjectionMatrix();
+    if(_stepNoDraw) return;
+    try {
+      renderer.outputEncoding=THREE.sRGBEncoding;
+      renderer.toneMapping=THREE.NoToneMapping;
+      renderer.render(diagram.scene,cam);
+    } finally { renderer.outputEncoding=encoding; renderer.toneMapping=mapping; }
+  }
+  function diagramStage() {
+    const scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(42,1,0.1,70);
+    scene.background=new THREE.Color(0x040a18).convertSRGBToLinear();
+    const points=[];
+    for(let i=0;i<1150;i++) points.push(16*Math.sin(i*31.7),10*Math.cos(i*13.9),-8-(i%10));
+    const geometry=new THREE.BufferGeometry();
+    geometry.setAttribute("position",new THREE.Float32BufferAttribute(points,3));
+    scene.add(new THREE.Points(geometry,new THREE.PointsMaterial({color:0x769aca,size:0.026,transparent:true,opacity:0.56})));
+    return {scene,camera};
+  }
+  function makeExploded() {
+    const stage=diagramStage(), cards={};
+    const core=detail(stage.scene,"payload",new THREE.IcosahedronGeometry(0.39),
+      new THREE.MeshNormalMaterial({flatShading:true}),0,0,0);
+    for(const n of COMPOSE_ORDER) {
+      const geometry=new THREE.BoxGeometry(1,1,1), color=byNum(n).color;
+      const shell=detail(stage.scene,"layer-"+n,geometry,new THREE.MeshBasicMaterial({
+        color,transparent:true,opacity:0.2,side:THREE.DoubleSide,depthWrite:false
+      }),0,0,0);
+      shell.material.color.convertSRGBToLinear();
+      const edge=new THREE.LineSegments(new THREE.EdgesGeometry(geometry),new THREE.LineBasicMaterial({color}));
+      edge.material.color.convertSRGBToLinear();
+      shell.add(edge); shell.rotation.set(0.33,-0.46,0.02);
+      const label=detail(shell,"printed-header",new THREE.PlaneGeometry(0.87,0.32),
+        new THREE.MeshBasicMaterial({transparent:true,depthWrite:false}),0,0,0.505);
+      label.renderOrder=5;
+      const button=document.createElement("button");
+      button.onclick=()=>select(n);
+      explodeTools.appendChild(button);
+      cards[n]={shell,label,button};
+    }
+    function select(n) {
+      for(const k of ACTIVE_ORDER) {
+        cards[k].button.setAttribute("aria-pressed",String(n===k));
+        cards[k].shell.material.opacity=n===k ? 0.36 : 0.1;
+        cards[k].shell.scale.setScalar(n===k ? 1.12 : 0.8);
+      }
+      const fields=pduForLayer(n,scenario);
+      const title=byNum(n).name+" · "+headerBytesFor(n,scenario)+" B";
+      diagramInfo.textContent=title+" · "+fields.map(f=>f.name).join(" / ");
+    }
+    stage.open=()=>{
+      for(const n of COMPOSE_ORDER) {
+        const {shell,label,button}=cards[n];
+        shell.visible=ACTIVE_ORDER.includes(n); button.hidden=!shell.visible;
+        if(!shell.visible) continue;
+        button.textContent="L"+n+" · "+headerLabelFor(n,scenario);
+        label.material.map=rig.shells[n].label.material.map;
+      }
+      const current=TIMELINE[beatIdx].layer.n;
+      select(ACTIVE_ORDER.includes(current) ? current : ACTIVE_ORDER[0]);
+    };
+    stage.update=()=>{
+      const portrait=stage.camera.aspect<0.92;
+      const count=ACTIVE_ORDER.length+1, gap=1.57;
+      const span=count*gap;
+      const visibleH=portrait ? Math.max(span*1.62,2.1/stage.camera.aspect) : Math.max(5.5,span*1.1/stage.camera.aspect);
+      stage.camera.position.set(0,0,visibleH/0.767);
+      for(let i=0;i<count;i++) {
+        const mesh=i===0 ? core : cards[ACTIVE_ORDER[i-1]].shell;
+        const pos=(i-(count-1)/2)*gap;
+        mesh.position.set(portrait ? 0 : pos,(portrait ? -pos : 0)+visibleH*0.055,0);
+      }
+    };
+    return stage;
+  }
+  // Schematic coastline contours in degrees, sampled into an equirectangular night map.
+  // This is a route illustration. It does not infer a physical location from an IP.
+  function nightMap() {
+    const c=document.createElement("canvas");
+    c.width=2048; c.height=1024;
+    const g=c.getContext("2d");
+    g.fillStyle="#07162f"; g.fillRect(0,0,c.width,c.height);
+    g.translate(1024,512); g.scale(1024/180,-1024/180);
+    const land=new Path2D();
+    const coast=[
+      [[-168,66],[-149,71],[-126,70],[-106,73],[-82,69],[-91,63],[-94,57],[-81,52],[-76,62],[-62,59],[-56,51],[-66,49],[-61,45],[-68,44],[-74,40],[-76,35],[-81,31],[-80,25],[-83,28],[-87,30],[-96,28],[-97,21],[-90,18],[-87,22],[-83,15],[-78,9],[-80,7],[-93,15],[-106,21],[-114,32],[-123,39],[-124,49],[-132,55],[-149,60],[-163,56]],
+      [[-81,9],[-72,12],[-61,10],[-51,4],[-49,0],[-35,-6],[-39,-17],[-43,-23],[-53,-33],[-63,-42],[-68,-55],[-74,-49],[-72,-25],[-81,-5]],
+      [[-73,78],[-53,82],[-21,81],[-18,73],[-30,68],[-44,60],[-51,64],[-57,74]],
+      [[-24,66],[-14,66],[-14,64],[-22,63]],
+      [[-10,52],[-7,55],[-6,52]], [[-6,58],[-2,58],[-3,55],[1,52],[0,51],[-5,50],[-3,53]],
+      [[-17,21],[-10,29],[-6,36],[10,37],[12,33],[24,32],[32,31],[43,13],[51,11],[42,-2],[39,-16],[32,-27],[19,-35],[12,-24],[9,-4],[9,4],[-6,5],[-16,12]],
+      [[-9,37],[-9,43],[-2,43],[-1,46],[-5,48],[2,51],[8,54],[10,57],[13,54],[20,55],[24,60],[18,66],[14,58],[7,58],[5,62],[15,68],[26,71],[41,66],[60,70],[95,75],[136,71],[172,65],[154,53],[127,42],[120,29],[106,20],[104,4],[97,16],[87,22],[78,8],[67,25],[57,27],[49,29],[56,20],[43,13],[35,29],[34,36],[26,39],[23,36],[19,41],[14,45],[18,40],[16,38],[10,44],[4,43],[0,39]],
+      [[113,-22],[131,-12],[141,-17],[145,-11],[154,-29],[139,-38],[125,-32],[115,-35]]
+    ];
+    for(const border of coast) {
+      land.moveTo(...border[0]);
+      border.slice(1).forEach(p=>land.lineTo(...p)); land.closePath();
+    }
+    g.fillStyle="#154365"; g.fill(land);
+    g.strokeStyle="#3981a3"; g.lineWidth=0.25; g.stroke(land);
+    g.strokeStyle="#487a9c66"; g.lineWidth=0.14;
+    for(let i=-180;i<=180;i+=10) {
+      g.beginPath(); g.moveTo(i,-90); g.lineTo(i,90);
+      g.moveTo(-180,i); g.lineTo(180,i); g.stroke();
+    }
+    g.save(); g.clip(land);
+    let seed=301;
+    function random() { seed=seed*16807%2147483647; return seed/2147483647; }
+    for(let i=0;i<32000;i++) {
+      const x=random()*360-180,y=random()*146-60;
+      g.fillStyle=i%4 ? "#5ac4e825" : "#6ce9ff50";
+      g.fillRect(x,y,0.28,0.18);
+    }
+    for(const [lon,lat] of [[-74,41],[-87,42],[-79,43],[-84,34],[-71,42],[-96,32],[-123,47],[-58,-34],
+      [-46,-23],[-1,52],[2,49],[5,51],[12,42],[13,52],[-4,40],[2,41],[19,47],[26,44],[29,41],[30,31],
+      [37,55],[37,50],[8,9],[77,27],[116,39],[122,31],[-9,39],[-77,39],[-81,28],[-119,34]]) {
+      for(let j=0;j<175;j++) {
+        const r=random()**2*5, a=random()*Math.PI*2;
+        g.fillStyle=j%3 ? "#fdd39296" : "#ffeab9";
+        g.fillRect(lon+Math.sin(a)*r*1.6,lat+Math.cos(a)*r,0.28,0.17);
+      }
+    }
+    g.restore();
+    return sRGBTex(new THREE.CanvasTexture(c));
+  }
+  function makeAtlas() {
+    const stage=diagramStage(), world=new THREE.Group(), radius=2;
+    stage.scene.add(world);
+    const sphere=new THREE.SphereGeometry(radius,96,64);
+    const earth=detail(world,"earth",sphere,new THREE.MeshBasicMaterial({map:nightMap()}),0,0,0);
+    earth.material.onBeforeCompile=shader=>{
+      shader.vertexShader="varying float vHorizon;\n"+shader.vertexShader.replace("#include <project_vertex>",
+        "#include <project_vertex>\nvHorizon = pow(1.0-max(0.0,dot(normalMatrix*normal, normalize(-mvPosition.xyz))), 2.8);");
+      shader.fragmentShader="varying float vHorizon;\n"+shader.fragmentShader.replace("#include <map_fragment>",
+        "#include <map_fragment>\ndiffuseColor.rgb += vHorizon * vec3(0.06,0.46,0.92);");
+    };
+    const aura=radialTex(256,0,[[0,"#1582ff"],[0.69,"#1582ff"],[0.8,"#1b75ff55"],[1,"#122bff00"]]);
+    const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:aura,transparent:true,opacity:0.6,blending:THREE.AdditiveBlending,depthWrite:false}));
+    glow.scale.set(5.5,5.5,1); stage.scene.add(glow);
+    const rad=Math.PI/180;
+    const cities=[["New York",-74,40.7],["London",-0.12,51.5],["Lisbon",-9.14,38.7],["Bucharest",26.1,44.4]];
+    const pins=cities.map(([name,lon,lat],i)=>{
+      const p=new THREE.Vector3(Math.cos(lon*rad)*Math.cos(lat*rad),Math.sin(lat*rad),-Math.sin(lon*rad)*Math.cos(lat*rad));
+      const node=detail(world,name,new THREE.SphereGeometry(0.033,16,12),new THREE.MeshBasicMaterial({color:0xffda85}),0,0,0);
+      node.position.copy(p).multiplyScalar(radius+0.026);
+      const tag=makeTextSprite(name,{fg:"#f3f8ff",border:"#608baf",font:"600 28px system-ui"});
+      tag.scale.multiplyScalar(0.28);
+      tag.position.copy(node.position).multiplyScalar(i===1 ? 1.17 : 1.02);
+      world.add(tag);
+      return {p,node,tag};
+    });
+    const routes=[1,2].map(via=>{
+      const points=[];
+      for(const [a,b] of [[0,via],[via,3]]) {
+        for(let i=points.length ? 1 : 0;i<=48;i++) {
+          const t=i/48;
+          const p=new THREE.Vector3().lerpVectors(pins[a].p,pins[b].p,t).normalize();
+          points.push(p.multiplyScalar(radius+0.026+Math.sin(t*Math.PI)*(a===0 ? 0.48 : 0.25)));
+        }
+      }
+      const path=new THREE.CatmullRomCurve3(points);
+      const arc=detail(world,"transatlantic-route",new THREE.TubeGeometry(path,140,0.011,6),
+        new THREE.MeshBasicMaterial({transparent:true,depthWrite:false}),0,0,0);
+      return {path,arc};
+    });
+    const marker=detail(world,"network-packet",new THREE.SphereGeometry(0.055,20,14),new THREE.MeshBasicMaterial({color:0xffffff}),0,0,0);
+    const tail=Array.from({length:12},(_,i)=>detail(world,"signal-tail",new THREE.SphereGeometry(0.031-i*0.002,8,6),
+      new THREE.MeshBasicMaterial({color:0x42ffef}),0,0,0));
+    let route=0,t=0,running=false;
+    function setRoute(n) {
+      route=n;
+      routes.forEach(({arc},i)=>{
+        arc.material.color.setHex(i===n ? 0x43ffde : 0x9caaff);
+        arc.material.opacity=i===n ? 1 : 0.32;
+      });
+      diagramInfo.textContent="New York  →  "+cities[n+1][0]+"  →  Bucharest · Example data centers";
+    }
+    function play(on) { running=on; routePlay.textContent=on ? "Pause" : "Play"; }
+    routePlay.onclick=()=>{ if(t>=1) t=0; play(!running); };
+    routeTime.oninput=()=>{play(false); t=Number(routeTime.value)/1000;};
+    document.getElementById("routeSwitch").onclick=()=>setRoute(1-route);
+    stage.open=()=>{ t=prefersReducedMotion ? 0.45 : 0; play(!prefersReducedMotion); setRoute(0); };
+    stage.update=dt=>{
+      if(running) { t=Math.min(1,t+dt/11500); if(t===1) play(false); }
+      routeTime.value=String(Math.round(t*1000));
+      const path=routes[route].path;
+      path.getPointAt(t,marker.position);
+      tail.forEach((s,i)=>path.getPointAt(Math.max(0,t-(i+1)*0.008),s.position));
+      const follow=prefersReducedMotion ? 0 : (t-0.5)*23;
+      world.rotation.set(39*rad,(-90+24+follow)*rad,0,"XYZ");
+      const portrait=stage.camera.aspect<0.92;
+      const distance=portrait ? Math.max(7.7,6.05/stage.camera.aspect) : 8.05;
+      stage.camera.position.set(0,-0.05,distance);
+      pins.forEach(({tag,node},i)=>{
+        tag.visible=!portrait || i===route+1;
+        tag.position.copy(node.position);
+        tag.position.y+=i===1 ? 0.36 : i===2 ? -0.32 : -0.19;
+      });
+    };
+    return stage;
+  }
   btnCinema.addEventListener("click", () => {
     cinematicMode = !cinematicMode;
     if (cinematicMode) Look.resume(); else Look.suspend("cinema-off", { noResume: true });
@@ -11492,8 +12449,12 @@ function startJourney(THREE, OrbitControls) {
 
   // Taking the camera by hand suspends the arbiter. These listen in the CAPTURE phase because
   // OrbitControls registered its own pointerdown in its constructor, i.e. before anything here.
-  canvas.addEventListener("pointerdown", function () { Look.suspend("drag"); }, true);
-  canvas.addEventListener("wheel", function () { Look.suspend("zoom"); }, { capture: true, passive: true });
+  canvas.addEventListener("pointerdown", function (e) {
+    ++viewTransition;
+    pressX = e.clientX; pressY = e.clientY;
+    Look.suspend("drag");
+  }, true);
+  canvas.addEventListener("wheel", function () { ++viewTransition; Look.suspend("zoom"); }, { capture: true, passive: true });
 
   // ---------- Mobile drawer toggles ----------
   const drawerScrim = document.getElementById("drawerScrim");
@@ -12488,6 +13449,9 @@ function startJourney(THREE, OrbitControls) {
 
   // ---------- Keyboard ----------
   document.addEventListener("keydown", e => {
+    if (inDiagram()) return;
+    if (e.key === "Escape" && !visualMenu.hidden) { showVisualMenu(false); visualToggle.focus(); return; }
+    if (visualTools.contains(e.target) && e.code === "Space") return;
     if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
       e.preventDefault();
       if (paletteModal.classList.contains("show")) closeModal(paletteModal); else openPalette();
@@ -12558,7 +13522,8 @@ function startJourney(THREE, OrbitControls) {
     // camDistanceForAspect, so in cine mode it absorbs the aspect change itself; letting this run
     // would move the camera out from under an in-flight shot and call controls.update() — which
     // re-imposes the radius clamp on a shot that may be deliberately inside minDistance.
-    if (newDist !== prevAspectBand && Look.mode() === "manual") {
+    if (inspectingDevice()) applyView(viewIdx, false);
+    else if (newDist !== prevAspectBand && Look.mode() === "manual") {
       // Compute current camera→target direction. If degenerate (camera AT target), fall back to a
       // sensible default vector rather than letting normalize() produce NaN (which would teleport
       // the camera out of view and "disappear" the scene).
@@ -13072,6 +14037,14 @@ function startJourney(THREE, OrbitControls) {
       if (laptop.userData.keyBatch) laptop.userData.keys.filter(k => !k.parent).forEach(k => {
         k.geometry.dispose(); k.material.dispose();
       });
+      if (barObserver) barObserver.disconnect();
+      Object.values(diagrams).forEach(d=>d.scene.traverse(o=>{
+        if(o.geometry) o.geometry.dispose();
+        if(o.material) {
+          if(o.material.map && o.name!=="printed-header") o.material.map.dispose();
+          o.material.dispose();
+        }
+      }));
       rig.dispose();
       scene.traverse(function (obj) {
         if (obj === rig.group) return; // already disposed
@@ -13738,6 +14711,8 @@ function startJourney(THREE, OrbitControls) {
     check("Meta: manifest is data: URL (no external request)", manifestHref.startsWith("data:"));
 
     // ---------- 9.8: visual sanity (canvas pixels non-blank) ----------
+    // Stepped frames update the simulation only. Draw before sampling the WebGL buffer.
+    T.step(16.7, 1, true);
     try {
       const canvasEl = document.getElementById("scene");
       const gl = canvasEl.getContext("webgl2") || canvasEl.getContext("webgl");
@@ -14711,6 +15686,11 @@ function startJourney(THREE, OrbitControls) {
 
     const laptopDevice = T.scene().children.find(o => o.userData.type === "laptop");
     const laptopData = laptopDevice.userData;
+    const chassis = T.scene().children.find(o => o.userData.type === "server");
+    const gateway = T.scene().children.find(o => o.userData.type === "router");
+    check("Hardware: printed keys use a single batch", laptopData.keyBatch.mesh.userData.keyCount >= 50);
+    check("Hardware: drive bays flank the rack display", chassis.userData.leds.every(l => Math.abs(l.position.y - 2.07) > 0.55));
+    check("Hardware: each fan has seven swept blades", chassis.userData.fans.every(f=>f.children.length === 7));
     const display = laptopDevice.getObjectByName("laptop-display");
     check("Laptop: display is upright and readable", !!display && Math.abs(display.parent.rotation.x) < Math.PI / 3);
     check("Laptop: has a dedicated trackpad", !!laptopDevice.getObjectByName("laptop-trackpad"));
@@ -14906,6 +15886,9 @@ function startJourney(THREE, OrbitControls) {
       T.spotlightShell(5, 500); T.step(16.7);
       check("Story: " + key + " spotlight cannot create a fictional session shell", !T.rig().shells[5]);
       const outboundRoute = storySeek("C", 1, 0.21);
+      check("Hardware: " + key + " cutaway exposes the board and removes the lid vents",
+        gateway.getObjectByName("router-pcb").parent.visible && !gateway.userData.lidGrille.visible &&
+        !gateway.userData.body.material.depthWrite);
       const selectedAt = (outboundRoute.routing.entryT + outboundRoute.routing.exitT) / 2;
       check("Story: " + key + " routes its destination IP through the WAN port",
         outboundRoute.routing.visible && outboundRoute.routing.pathVisible && outboundRoute.routing.coverOpacity < 0.2 &&
@@ -14950,6 +15933,14 @@ function startJourney(THREE, OrbitControls) {
     check("Story: paused encryption has stable text and GPU uploads", T.visualStory().encryption.textureVersion === stableVersion);
     storySeek("D", 6, 0.9); st = storySeek("A", 6, 0.4);
     check("Story: reverse seeking reproduces the exact payload transformation", st.encryption.displayed === encryptionReplay);
+    for (const phase of ["C", "G"]) {
+      const a = storySeek(phase, 1, 0.44).link;
+      const b = storySeek(phase, 1, 0.45).link;
+      const sign = phase === "C" ? 1 : -1;
+      check("Signal: " + phase + " dots and cable travel together",
+        a.direction === sign && ((b.dotT - a.dotT) * sign + 1) % 1 > 0 &&
+        ((b.dotT - a.dotT) * sign + 1) % 1 < 0.05);
+    }
     storySeek("C", 1, 0.21); storySeek("A", 7, 0.7);
     check("Story: leaving the router restores its cover and clears selected paths",
       !T.visualStory().routing.visible && !T.visualStory().routing.pathVisible && T.visualStory().routing.coverOpacity === 1);
@@ -14999,6 +15990,61 @@ function startJourney(THREE, OrbitControls) {
     T.setScenario("http"); storySeek("A", 5, 0.5); await sleep(170);
     check("Story: stateful conversation copy does not claim every message is independent",
       /conversation/.test(document.getElementById("hudCaption").textContent) && !/every message stands on its own/.test(document.getElementById("hudCaption").textContent));
+    // Exercise the same controls as a pointer/keyboard user, including modal teardown.
+    const chooseVisual = mode => document.querySelector('[data-visual="'+mode+'"]').click();
+    const closeDiagram = async () => {
+      const dialog=document.getElementById("visualDiagram");
+      const closed=new Promise(resolve=>dialog.addEventListener("close",resolve,{once:true}));
+      document.getElementById("diagramClose").click();
+      await closed;
+    };
+    T.setReducedMotion(false);
+    T.setBeat(0,560); T.step(16.7);
+    check("Visuals: the completed address triggers the Enter key",
+      laptopData.keys.some(k=>k.userData.rowCol===35 && k.material.emissiveIntensity>0));
+    storySeek("A",3,0.42);
+    const net=T.scene().getObjectByName("folding-header");
+    let faces=0;
+    net.traverse(o=>{ if(o.name==="header-face") faces++; });
+    check("Visuals: a six-panel net replaces the solid shell while folding",
+      net.visible && faces===6 && !T.rig().shells[3].cube.material.visible);
+    storySeek("D",3,0.46);
+    check("Visuals: incoming headers open on the same hinges",net.visible);
+    storySeek("A",3,0.98);
+    check("Visuals: seated glass restores the cube and its printed header",
+      !net.visible && T.rig().shells[3].cube.material.visible && !!T.rig().shells[3].cube.getObjectByName("header-stamp"));
+    chooseVisual("xray"); storySeek("A",7,0.6);
+    check("Visuals: X-Ray exposes the NIC and board",laptopDevice.getObjectByName("client-mainboard").visible &&
+      !laptopData.keyBatch.mesh.visible && gateway.getObjectByName("router-pcb").parent.visible);
+    storySeek("E",7,0.5);
+    check("Visuals: the simulated rack load is visible during processing",
+      chassis.getObjectByName("compute-module").visible && chassis.getObjectByName("simulated-load").visible);
+    chooseVisual("follow"); storySeek("C",1,0.64);
+    check("Visuals: chase camera follows the pulse and restores the keyboard",T.look().shot==="chase" && laptopData.keyBatch.mesh.visible);
+    chooseVisual("pov"); storySeek("G",1,0.4);
+    check("Visuals: the signal never blocks its own camera",T.look().shot==="pov" && !T.rig().group.visible);
+    T.setReducedMotion(true); storySeek("C",1,0.63);
+    check("Visuals: reduced motion uses a stationary transit camera",T.look().shot==="establish" && T.rig().group.visible);
+    chooseVisual("auto"); T.setScenario("video"); storySeek("A",3,0.5);
+    const beforeDiagram=T.state().elapsed;
+    chooseVisual("exploded"); T.step(16.7,1,true);
+    const headerButtons=Array.from(document.querySelectorAll("#explodeTools button")).filter(b=>!b.hidden);
+    check("Visuals: exploded QUIC omits the separate TLS shell",headerButtons.length===3 && headerButtons[0].textContent.includes("QUIC"));
+    headerButtons[1].click();
+    check("Visuals: selecting IPv6 shows 40 bytes and its fields",/40 B.*Hop Limit/.test(document.getElementById("diagramInfo").textContent));
+    await closeDiagram();
+    chooseVisual("globe"); T.step(16.7,1,true);
+    const routeSlider=document.getElementById("routeTime");
+    const startRoute=routeSlider.value;
+    T.step(40,8);
+    check("Visuals: globe waits for input under reduced motion",startRoute===routeSlider.value && document.getElementById("routePlay").textContent==="Play");
+    document.getElementById("routeSwitch").click();
+    routeSlider.value="820"; routeSlider.dispatchEvent(new Event("input")); T.step(16.7);
+    check("Visuals: alternate route and scrubbing work together",
+      routeSlider.value==="820" && document.getElementById("diagramInfo").textContent.includes("Lisbon"));
+    await closeDiagram();
+    check("Visuals: both diagrams preserve the lesson playhead",T.state().elapsed===beforeDiagram && !T.state().playing);
+    T.setScenario("http");
     T.setReducedMotion(null); T.restart(); T.closeAllModals(); await asyncFrame();
 
     // Shader health. A program that fails to compile is logged once and its meshes silently never

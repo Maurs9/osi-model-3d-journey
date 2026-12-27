@@ -4,6 +4,16 @@ All notable changes per build phase. Each phase ships a working snapshot to `bac
 
 ---
 
+## Device cutaways and visual modes
+
+- Connect screen typing, key lights, NIC traces, router port selection and rack activity to playback.
+- Fold and unfold packet headers on five hinges. Display the active scenario's fields and byte counts in Exploded View.
+- Add X-Ray, Follow Packet and First Person to the Views menu alongside Journey and Cinematic.
+- Add a self-contained night globe with two selectable example routes. Diagrams preserve the lesson position.
+- Extend the in-page tests for the hardware, camera, diagrams and reduced-motion behavior.
+
+---
+
 ## Phase 38 — Graphics, step 1: world, signal and sky
 
 - Fix the network cable: its `active` uniform is a GLSL ES 3.00 reserved word, so on every WebGL2

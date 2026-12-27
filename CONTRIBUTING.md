@@ -144,12 +144,12 @@ The video scenario uses HTTP/3. TLS record headers are five bytes.
 
 ### Extending the visual story
 
-`visualStory` (near line 8123) owns pooled text surfaces, transport tiles, NIC/frame paths, radio
+`visualStory` owns pooled text surfaces, transport tiles, NIC/frame paths, radio
 waves, router cutaway and service display. Extend its scenario/service mapping when adding an app.
 Derive changes from the current beat and playhead; never schedule storyline timers or create
 per-frame geometry/textures. Static painted content must retain its texture version.
 
-`renderProtectedLabels()` (near line 10515) draws instructional ink after the scene render. Do not
+`renderProtectedLabels()` draws instructional ink after the scene render. Do not
 move protocol text into the bloom/DOF pipeline. Keep `Look` as the sole directed camera owner.
 The 35-beat, 44-second timeline is unchanged; router crossings use `transitProgress()` and the
 same inverse mapping as timeline landmarks.
@@ -161,10 +161,15 @@ because the protected pass clears depth; canvas and plane aspect ratios must mat
 
 Under `?test=1`, `__osiTest.visualStory()` returns actual render state for `handoff`, `encryption`,
 `transport`, `routing`, `link`, `session`, `service`, `labels`, `packet` and bounded `resources`.
-The regression block starts near line 14598. Use `T.setBeat(index, milliseconds); T.step(16.7)`
+Use `T.setBeat(index, milliseconds); T.step(16.7)`
 to inspect deterministic states, not sleeps. Compare storyline motion separately from camera-dependent
-annotation layout. Current totals with stepped frames: 871 desktop low-tier, 886 high-tier and 874
-mobile-profile checks; a visible tab with live frames adds one frame-time check to each.
+annotation layout. Stepped runs include 922 desktop low-tier, 937 high-tier and 925
+mobile-profile checks. A visible tab with live frames adds one frame-time check to each.
+
+`makeEnvelope()` builds the hinged net once. `foldEnvelope()` restores the settled shell materials
+on each seek. The globe and separated headers use lazy scenes in the existing renderer.
+`drawDiagram()` saves and restores output encoding and tone mapping. Keep diagram controls
+independent from the lesson playhead and use the scenario's active header order.
 
 ### Mobile rendering
 

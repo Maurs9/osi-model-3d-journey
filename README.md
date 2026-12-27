@@ -55,20 +55,39 @@ This is a single static HTML file with no external runtime dependencies. Drop it
 
 ---
 
+## Exploring the 3D views
+
+Open **Views** below the app bar. Choose **Journey** to resume the automatic camera.
+
+| View | What to try |
+|---|---|
+| Cinematic | Hide the toolbar and side panels for a presentation. Press `F` to toggle. |
+| X-Ray | Select Laptop, Router or Server to see the network controller, routing board or compute module. CPU and RAM readings are simulated. |
+| Follow Packet | Track the payload as it gains headers. Use **Jump to link** to start the transit shot. |
+| First Person | Use **Jump to link** to ride the signal along the cable. Other phases keep their teaching shots. |
+| Exploded View | Select a layer to see the header size and field names for the current scenario. Try comparing HTTPS over TCP with video over QUIC. |
+| Globe | Scrub the route from New York to Bucharest and switch between London and Lisbon. Both routes and the night map are illustrative. |
+
+The two diagrams suspend the lesson while open. Press Escape or **Back to journey** to return
+to the same point. With reduced motion enabled, transit cameras hold a wide shot and the globe
+waits for input.
+
+---
+
 ## Features at a glance
 
 ### Visualization
 - **Full 3D scene** — laptop, home router, "internet" cloud cluster, server rack
 - **Working laptop display** — a desktop opens a scenario-specific app at Layer 7: browser, mail, resolver, video player, secure browser or game. The app stays open through encapsulation and shows the returning result. Opening follows playback; Learn, Explore and reduced-motion views show the app immediately.
-- **Detailed laptop hardware** — upright display, printed keycaps, spacebar, trackpad, hinges, speaker vents and webcam lens. Screen textures update only when their visible state changes.
+- **Detailed laptop hardware** — reflections on the display, synchronized key presses, trackpad, hinges, speaker vents, webcam and a latched network plug. Screen textures update only when their visible state changes.
 - **App → packet → app handoff** — a payload leaves the actual laptop display, enters the packet, and returns through the display before the app shows its result.
 - **Access-link signals** — copper voltage pulses, fiber light pulses or Wi-Fi radio waves follow the scenario. The Wi-Fi access hop has no cable; other internet links remain an abstraction with unspecified media.
-- **Faceted packet** — dark-tinted faces, restrained edge emission and up to four real header shells. Protocol pills, instructional text and device displays render after bloom, depth-of-field and chromatic effects.
+- **Faceted packet** — a binary core and up to four transparent shells, each folding from six connected faces. Protocol pills, instructional text and device displays render after bloom, depth-of-field and chromatic effects.
 - **Readable annotations** — transport labels remain separated as parts reassemble; screen-aware placement avoids the inspector and playback controls on desktop and phone. Rack text keeps its physical aspect ratio.
 - **Mobile graphics budget** — no HDR compositor, environment prefiltering, transmission or shadows; capped pixel ratio and batched animated keycaps reduce GPU work. The desktop rendering profile is retained.
 - **Visible protocol transformations** — illustrative plaintext/bytes at L6; numbered TCP parts, ACK and reassembly at L4; independent UDP datagrams; reliable encrypted QUIC streams over UDP.
 - **Physical router cutaway** — reads the scenario's destination IP, selects WAN or LAN, illuminates the chosen trace and lets the packet traverse it in both directions.
-- **Service-specific rack display** — receives the request, processes it, produces a response and hands it back. Existing LEDs and fans follow meaningful activity.
+- **Service-specific rack display** — receives the request, processes it, produces a response and hands it back. Numbered bays have separate power, traffic and activity lights. Fans accelerate during processing.
 - **UnrealBloomPass postprocessing** — atmosphere and emissive edges glow without washing out instructional labels.
 - **Per-layer rim lighting** — device edges tint to the current layer's color; the floor's sheen stays neutral
 - **Camera shake** on phase transitions (respects reduced-motion)
@@ -86,11 +105,11 @@ This is a single static HTML file with no external runtime dependencies. Drop it
   fade as the camera closes in
 
 ### Educational content
-- **7 scenarios** — HTTP page load · DNS lookup · Video stream (QUIC) · TLS handshake · SMTP email · DNS-over-HTTPS · Online game (UDP)
+- **7 scenarios** — HTTPS page load · DNS lookup · Video stream (QUIC) · TLS 1.3 secure channel · SMTP email · DNS-over-HTTPS · Online game (UDP)
 - **PDU header structures** — Ethernet (14B), IPv4 (20B), IPv6 (40B), TCP (20B), UDP (8B), TLS record header (5B). QUIC uses the UDP header view; its own packet framing is not a complete wire encoding.
 - **Honest conversation context** — L5 is conceptual application/transport state, not an invented session header. Plain DNS and gaming add no encryption; QUIC integrates TLS rather than adding a separate TLS record.
 - **Per-field byte highlighting** — hover a header field → see its bytes light up in the hex dump
-- **42-term inline glossary** — dotted-underlined acronyms in captions reveal definitions on hover
+- **43-term inline glossary** — dotted-underlined acronyms in captions reveal definitions on hover
 - **Layer detail modals** — extended description, history, common pitfalls, real-world examples, "see also" cross-refs
 - **30-question quiz** across 3 difficulty levels (Beginner 9 · Intermediate 12 · Expert 9) + "All Mixed" mode, with 7 of them tied to the Learn-mode lessons
 - **Quiz progress** persisted in `localStorage`; per-category best-score tracking
@@ -128,7 +147,7 @@ This is a single static HTML file with no external runtime dependencies. Drop it
 - **JSON-LD structured data** for SEO
 - **Open Graph + Twitter Card** meta tags
 - **Inline SVG favicon + Apple touch icon + web app manifest** (PWA-installable without a service worker)
-- **871 desktop low-tier / 886 high-tier / 874 mobile-profile assertions** with stepped frames (a visible tab adds one live frame-time check) in an in-page harness, triggered by `?test=1`; the high tier adds depth/DOF checks.
+- **922 desktop low-tier / 937 high-tier / 925 mobile-profile assertions** with stepped frames (a visible tab adds one live frame-time check) in an in-page harness, triggered by `?test=1`; the high tier adds depth/DOF checks.
 
 ---
 
@@ -177,7 +196,7 @@ the Ethernet view is an abstraction for those access-link scenarios.
 | `←` / `→` | Step one beat back / forward |
 | `R` | Restart from Phase A |
 | `1` – `7` | Jump to that layer's compose step |
-| `V` | Cycle camera view (Cinematic / Top-down / Side / Hero) |
+| `V` | Cycle camera view (Cinematic / Top-down / Side / Hero / Laptop / Router / Server) |
 | `C` | Cinematic camera on / off (it is ON by default) |
 | `D` | Diagrams & insights |
 | `S` | Security-per-layer overlay |
@@ -207,8 +226,8 @@ Open the page with `?test=1` in the URL:
 http://localhost:8765/osi-model.html?test=1
 ```
 
-Current native-GPU Chrome results with stepped frames (headless, or a hidden tab): **871/871 desktop
-low-tier, 886/886 high-tier and 874/874 mobile-profile assertions**. A visible tab with live
+Chromium with SwiftShader and stepped frames passed **922/922 desktop low-tier, 937/937
+high-tier and 925/925 mobile-profile assertions**. A visible tab with live
 `requestAnimationFrame` adds one frame-time assertion to each. Coverage includes:
 - Initial state & control wiring (~30)
 - Data integrity (every scenario × every layer, ~120)
@@ -224,6 +243,7 @@ low-tier, 886/886 high-tier and 874/874 mobile-profile assertions**. A visible t
 - Visual-story behavior — all seven protocols/apps, spatial handoffs, encryption and reassembly,
   routing ports/IPs, NIC framing, medium shaders/radio geometry, service activity, L5 honesty,
   replay/seek, paused texture uploads, reduced motion and bounded resource pools
+- Camera modes, folding and unfolding, diagram navigation, route selection and playhead preservation
 - Mobile graphics budgets, batched keyboard geometry and cached HUD/layout updates
 - Shader health — every program compiles and links, the cable's signal shader is live, and floor,
   fog and sky share one horizon colour

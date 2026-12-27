@@ -86,11 +86,11 @@ This is a single static HTML file with no external runtime dependencies. Drop it
   fade as the camera closes in
 
 ### Educational content
-- **7 scenarios** — HTTP page load · DNS lookup · Video stream (QUIC) · TLS handshake · SMTP email · DNS-over-HTTPS · Online game (UDP)
+- **7 scenarios** — HTTPS page load · DNS lookup · Video stream (QUIC) · TLS 1.3 secure channel · SMTP email · DNS-over-HTTPS · Online game (UDP)
 - **PDU header structures** — Ethernet (14B), IPv4 (20B), IPv6 (40B), TCP (20B), UDP (8B), TLS record header (5B). QUIC uses the UDP header view; its own packet framing is not a complete wire encoding.
 - **Honest conversation context** — L5 is conceptual application/transport state, not an invented session header. Plain DNS and gaming add no encryption; QUIC integrates TLS rather than adding a separate TLS record.
 - **Per-field byte highlighting** — hover a header field → see its bytes light up in the hex dump
-- **42-term inline glossary** — dotted-underlined acronyms in captions reveal definitions on hover
+- **43-term inline glossary** — dotted-underlined acronyms in captions reveal definitions on hover
 - **Layer detail modals** — extended description, history, common pitfalls, real-world examples, "see also" cross-refs
 - **30-question quiz** across 3 difficulty levels (Beginner 9 · Intermediate 12 · Expert 9) + "All Mixed" mode, with 7 of them tied to the Learn-mode lessons
 - **Quiz progress** persisted in `localStorage`; per-category best-score tracking

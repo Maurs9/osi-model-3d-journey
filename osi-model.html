@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>OSI Model — Interactive 3D Journey</title>
-<meta name="description" content="An interactive, self-contained 3D visualization of the 7 OSI network layers. Watch a real packet travel through cables, the internet, and back. Includes HTTPS / DNS / Video (QUIC) / TLS 1.3 / SMTP / DoH / Game (UDP) scenarios, a 30-question quiz, and a screen-reader-friendly text-only mode." />
+<meta name="description" content="An interactive, self-contained 3D visualization of the 7 OSI network layers. Watch a simulated packet travel through cables, the internet, and back. Includes HTTPS / DNS / Video (QUIC) / TLS 1.3 / SMTP / DoH / Game (UDP) scenarios, a 30-question quiz, and a screen-reader-friendly text-only mode." />
 <meta name="author" content="OSI Explorer" />
 <meta name="keywords" content="OSI model, 7 layers, networking, TCP/IP, HTTP, DNS, TLS, IP, Ethernet, encapsulation, educational, interactive, 3D, Three.js" />
 <meta name="theme-color" content="#0a0f24" media="(prefers-color-scheme: dark)" />
@@ -27,7 +27,7 @@
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="OSI Model — Interactive 3D Journey" />
-<meta name="twitter:description" content="A self-contained 3D OSI model explorer: 7 scenarios, real PDU bytes, recursive iframe ending, text-only a11y mode, quiz." />
+<meta name="twitter:description" content="A self-contained 3D OSI model explorer: 7 scenarios, illustrative PDU bytes, recursive iframe ending, text-only a11y mode, quiz." />
 <!-- Inline SVG favicon — 7 horizontal bands, one per OSI layer color (L7 top → L1 bottom).
      Scales cleanly from 16x16 favicon to 192x192 PWA icon without any external file. -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7'><rect width='7' height='1' y='0' fill='%23818cf8'/><rect width='7' height='1' y='1' fill='%23c084fc'/><rect width='7' height='1' y='2' fill='%23f472b6'/><rect width='7' height='1' y='3' fill='%23fb7185'/><rect width='7' height='1' y='4' fill='%23fb923c'/><rect width='7' height='1' y='5' fill='%23fbbf24'/><rect width='7' height='1' y='6' fill='%2334d399'/></svg>" />
@@ -41,7 +41,7 @@
   "@context": "https://schema.org",
   "@type": "LearningResource",
   "name": "OSI Model — Interactive 3D Journey",
-  "description": "A self-contained interactive 3D visualization that animates a real packet through all 7 OSI network layers, including encapsulation, transit, decapsulation, and re-rendering as the destination page.",
+  "description": "A self-contained interactive 3D visualization that animates a simulated packet through all 7 OSI network layers, including encapsulation, transit, decapsulation, and re-rendering as the destination page.",
   "educationalLevel": "intermediate",
   "learningResourceType": "Interactive simulation",
   "teaches": "Networking · OSI 7-layer model · Encapsulation · TCP/IP",
@@ -1491,7 +1491,7 @@
 <div id="welcomeModal" class="modal">
   <div class="panel modal-content">
     <h2>Welcome to OSI Explorer</h2>
-    <p style="font-size:14px;">See a real packet travel through the 7 layers of the OSI model — across cables, through the internet, to a server, and back. Pick how you'd like to start:</p>
+    <p style="font-size:14px;">See a simulated packet travel through the 7 layers of the OSI model — across cables, through the internet, to a server, and back. Pick how you'd like to start:</p>
     <div class="mode-cards" role="group" aria-label="Choose a mode">
       <button class="mode-card" data-mode="watch" id="welcomeWatch">
         <span class="mc-icon" aria-hidden="true"><svg class="ic ic-lg" aria-hidden="true"><use href="#i-play"/></svg></span>
@@ -1530,7 +1530,7 @@
   <div class="panel modal-content">
     <button class="modal-close" id="helpClose" aria-label="Close">×</button>
     <h2>How this works</h2>
-    <p>This page animates a real packet's round trip across the internet, showing how each of the 7 OSI layers wraps and unwraps it. The site that finally renders inside the browser frame is <em>this very page</em> — a self-referential loop.</p>
+    <p>This page animates a simulated packet's round trip across the internet, showing how each of the 7 OSI layers wraps and unwraps it. The site that finally renders inside the browser frame is <em>this very page</em> — a self-referential loop.</p>
     <h3>Keyboard shortcuts</h3>
     <div class="row"><span class="label">Play / pause</span><kbd>Space</kbd></div>
     <div class="row"><span class="label">Step forward / back</span><kbd>→</kbd> <kbd>←</kbd></div>
@@ -3931,7 +3931,7 @@ const PDU_FIELDS = {
     { name: "Seq Num",      lenBytes: 4, sample: "0x1A2B3C4D" },
     { name: "Ack Num",      lenBytes: 4, sample: "0x7E4102B9" },
     { name: "DataOff+Flags", lenBytes: 2, sample: "0x5018", purpose: "Header length + flag bits (SYN, ACK, FIN, PSH, RST, URG)." },
-    { name: "Window",       lenBytes: 2, sample: "0xFFFF", purpose: "16-bit receive window (up to 64 KiB; larger windows require RFC 7323 Window Scaling)." },
+    { name: "Window",       lenBytes: 2, sample: "0xFFFF", purpose: "The unscaled receive window holds up to 65,535 bytes. Larger windows require RFC 7323 Window Scaling." },
     { name: "Checksum",     lenBytes: 2, sample: "0x4C2A", purpose: "Mandatory 16-bit checksum covering TCP header, payload, and IP pseudo-header." },
     { name: "Urgent",       lenBytes: 2, sample: "0x0000" }
   ],
@@ -3943,7 +3943,7 @@ const PDU_FIELDS = {
   ],
   tls: [
     { name: "Content Type", lenBytes: 1, sample: "0x17", purpose: "0x17 = application data, 0x16 = handshake." },
-    { name: "Version",      lenBytes: 2, sample: "0x0303", purpose: "Legacy record version — always 0x0303 on the wire in TLS 1.3 (RFC 8446 §5.1)." },
+    { name: "Version",      lenBytes: 2, sample: "0x0303", purpose: "TLS 1.3 records use 0x0303. An initial ClientHello may use 0x0301 for compatibility (RFC 8446 §5.1)." },
     { name: "Length",       lenBytes: 2, sample: "0x0045", purpose: "Encrypted fragment length (in TLS 1.3 includes 1 B inner content type + 16 B AEAD tag)." }
   ],
   session: [] // Conversation metadata is not a synthetic four-byte wire header.
@@ -4015,7 +4015,7 @@ const PDU_BIT_DIAGRAMS = {
       { n: "Sequence Number",     b: 32, info: "Byte position of this segment in the stream." },
       { n: "Acknowledgment Number", b: 32, info: "Next byte the sender expects (valid when ACK flag set)." },
       { n: "Data Offset", b: 4, info: "TCP header length in 32-bit words. Min 5 (=20 bytes)." },
-      { n: "Rsvd",        b: 4, dim: true, info: "Reserved (RFC 9293) — must be zero (AccECN RFC 9768 reuses bit 7 as AE)." },
+      { n: "Rsvd",        b: 4, dim: true, info: "Reserved in the RFC 9293 base header. Accurate ECN uses the bit next to CWR as AE." },
       { n: "Flags",       b: 8, info: "CWR · ECE · URG · ACK · PSH · RST · SYN · FIN." },
       { n: "Window",      b: 16, info: "How many bytes the sender is willing to receive next — flow control." },
       { n: "Checksum",    b: 16, info: "Covers TCP header + payload + pseudo IP header." },
@@ -4145,12 +4145,6 @@ const FIELD_ALIASES = {
   tls:      {} // Wire record Version stays 0x0303 (RFC 8446 §5.1); scenario "TLS 1.3" stays in context.
 };
 
-/**
- * Header fields for layer n with this scenario's REAL values filled in.
- * The Fields tab used to render PDU_FIELDS' static `sample` values, so switching to SMTP still
- * showed "Dst Port 443" and the HTTP addresses. Returns { fields, used } — `used` lists the
- * scenario keys consumed, so the caller can show the leftovers as context.
- */
 /** Compute RFC 1071 16-bit one's-complement checksum over a 20-byte IPv4 header. */
 function ipv4HeaderChecksumHex(bytes20) {
   let sum = 0;
@@ -4162,7 +4156,24 @@ function ipv4HeaderChecksumHex(bytes20) {
   return "0x" + ((~sum) & 0xffff).toString(16).padStart(4, "0");
 }
 
-/** Coherent wire lengths per scenario and direction (outbound request vs return response). */
+// One DNS question and a compressed A answer. Use the same bytes for the hex
+// preview and the enclosing UDP/IP lengths in both directions.
+function dnsExample(sc, reply) {
+  const id = Number(sc.fields[5].Transaction);
+  const bytes = [id >> 8, id & 255, reply ? 0x81 : 0x01, reply ? 0x80 : 0,
+    0, 1, 0, reply ? 1 : 0, 0, 0, 0, 0];
+  for (const label of sc.fields[7].Name.split(".")) {
+    bytes.push(label.length, ...Array.from(label, ch => ch.charCodeAt(0)));
+  }
+  bytes.push(0, 0, 1, 0, 1); // End of name, A, IN
+  if (reply) {
+    // Name pointer to offset 12, A, IN, 300 seconds, 4 octets of RDATA.
+    bytes.push(0xc0, 12, 0, 1, 0, 1, 0, 0, 1, 44, 0, 4, 203, 0, 113, 17);
+  }
+  return bytes;
+}
+
+/** Illustrative wire lengths per scenario and direction. */
 function scenarioWireLengths(sc, isReturn) {
   const activeApp = String((isReturn ? (sc.responseData || sc.appData) : sc.appData) || "");
   if (headerLabelFor(6, sc) !== null) {
@@ -4170,10 +4181,12 @@ function scenarioWireLengths(sc, isReturn) {
     const ipPayloadLen = 20 + 5 + tlsLen;
     return { tlsLen: tlsLen, udpLen: null, ipPayloadLen: ipPayloadLen, ipTotalLen: 20 + ipPayloadLen };
   }
-  const udpLen = Number(sc.fields && sc.fields[4] && sc.fields[4].Length) || 46;
-  return { tlsLen: null, udpLen: udpLen, ipPayloadLen: udpLen, ipTotalLen: 20 + udpLen };
+  const udpLen = sc === SCENARIOS.dns ? 8 + dnsExample(sc, isReturn).length : Number(sc.fields[4].Length);
+  const ipHeader = headerBytesFor(3, sc);
+  return { tlsLen: null, udpLen, ipPayloadLen: udpLen, ipTotalLen: ipHeader + udpLen };
 }
 
+/** Resolve wire fields for this hop and report which scenario keys they consumed. */
 function pduFieldsFor(n, sc, beat) {
   const spec = pduForLayer(n, sc);
   const key = bitKeyFor(n, sc) || (n === 5 ? "session" : null);
@@ -5179,7 +5192,9 @@ function renderFragmentationViz(payload, mtu, df) {
       '<div class="fv-bar fv-bar-err"><div class="fv-x">✕</div></div>' +
       '</div>';
   }
-  const fragments = Math.ceil(payload / payloadPerFrag);
+  // Only fragments with MF=1 need aligned payloads. The final fragment can
+  // fill all the space after the IP header, including the last 1–7 bytes.
+  const fragments = 1 + Math.ceil((payload - maxSinglePayload) / payloadPerFrag);
   const bars = [];
   let remaining = payload;
   let off = 0;
@@ -10198,7 +10213,9 @@ function startJourney(THREE, OrbitControls) {
     // pseudo-random bytes taught the opposite of the lesson. Show the scenario's own application
     // data, so the http run really does begin 47 45 54 ("GET") and the smtp run reads MAIL FROM.
     const isReturn = beat.phase === "F" || beat.phase === "G" || beat.phase === "H";
-    const appStr = String((isReturn ? (scenario.responseData || scenario.appData) : scenario.appData) || "");
+    const appStr = scenario === SCENARIOS.dns
+      ? String.fromCharCode(...dnsExample(scenario, isReturn))
+      : String((isReturn ? (scenario.responseData || scenario.appData) : scenario.appData) || "");
     const isEncScn = !!(scenario.fields[6] && (scenario.fields[6].Cipher || /TLS/i.test(scenario.fields[6].Encryption || "")));
     const isQuic = !!(scenario.fields[4] && /QUIC/i.test(scenario.fields[4].Protocol || ""));
     const payloadEncrypted = isEncScn && (headers.indexOf(6) !== -1 || (isQuic && headers.indexOf(4) !== -1));
@@ -12279,7 +12296,8 @@ function startJourney(THREE, OrbitControls) {
         cards[k].shell.scale.setScalar(n===k ? 1.12 : 0.8);
       }
       const fields=pduForLayer(n,scenario);
-      const title=byNum(n).name+" · "+headerBytesFor(n,scenario)+" B";
+      const outerUDP = n === 4 && headerLabelFor(n,scenario) === "QUIC";
+      const title = (outerUDP ? "UDP header carrying QUIC" : byNum(n).name) + " · " + headerBytesFor(n,scenario) + " B";
       diagramInfo.textContent=title+" · "+fields.map(f=>f.name).join(" / ");
     }
     stage.open=()=>{
@@ -13087,8 +13105,14 @@ function startJourney(THREE, OrbitControls) {
         // L2 devices (AP, switch) do not inspect IP or decrement TTL.
         return '<span class="sbx-hop alive">' + shortName + " L2</span>";
       }
+      if (h.id === "lb") {
+        // This topology uses an L7 proxy. It receives the client connection
+        // locally and connects to the origin with a new IP packet.
+        const arrival = rem;
+        rem = 64;
+        return '<span class="sbx-hop alive">Proxy ✓ (' + arrival + ')</span>';
+      }
       if (h.id === "server") {
-        // Final destination accepts the packet as long as TTL >= 1 on arrival.
         return '<span class="sbx-hop alive">' + shortName + " ✓ (" + rem + ")</span>";
       }
       rem -= 1;
@@ -13100,7 +13124,7 @@ function startJourney(THREE, OrbitControls) {
     }).join("");
     const note = dropped >= 0
       ? '<div class="sbx-note bad">TTL reaches 0 at <strong>' + hops[dropped].label + '</strong> — that L3 hop drops the packet and returns ICMP "Time Exceeded" (how <dfn class="g" data-term="traceroute">traceroute</dfn> maps routed hops; L2 AP/switch never decrement TTL).</div>'
-      : '<div class="sbx-note">Reaches ' + hops[hops.length - 1].label + ' with TTL = ' + rem + ' remaining (L2 AP and switch do not decrement IP TTL; an L7 load balancer terminates and opens a fresh hop to origin).</div>';
+      : '<div class="sbx-note">The L7 proxy receives the client connection and starts a new one to the origin with TTL = ' + rem + '. The AP and switch leave IP TTL unchanged.</div>';
     document.getElementById("sbxTtlViz").innerHTML = '<div class="sbx-hops">' + cells + '</div>' + note;
   }
   let _sbxFragRender = null;
@@ -13115,8 +13139,8 @@ function startJourney(THREE, OrbitControls) {
     const throughputMbps = (winKB * 1024 * 8) / (rttMs / 1000) / 1e6;
     const mbpsLabel = throughputMbps < 10 ? throughputMbps.toFixed(1) : throughputMbps.toFixed(0);
     const pct = Math.min(100, (throughputMbps / 1000) * 100); // scale against ~1 Gbps
-    const scaleNote = winKB > 64
-      ? ' Windows &gt; 64 KiB require the TCP Window Scale option (RFC 7323) because the raw header field is 16-bit.'
+    const scaleNote = winKB * 1024 > 65535
+      ? ' Windows of 64 KiB or more require the TCP Window Scale option (RFC 7323) because the raw header field is 16-bit.'
       : ' The raw 16-bit TCP Window field caps at ~64 KiB without RFC 7323 Window Scaling.';
     document.getElementById("sbxWinViz").innerHTML =
       '<div class="sbx-bar"><span style="width:' + pct.toFixed(1) + '%"></span></div>' +
@@ -16030,6 +16054,9 @@ function startJourney(THREE, OrbitControls) {
     chooseVisual("exploded"); T.step(16.7,1,true);
     const headerButtons=Array.from(document.querySelectorAll("#explodeTools button")).filter(b=>!b.hidden);
     check("Visuals: exploded QUIC omits the separate TLS shell",headerButtons.length===3 && headerButtons[0].textContent.includes("QUIC"));
+    headerButtons[0].click();
+    check("Visuals: QUIC attributes the eight displayed bytes to UDP",
+      document.getElementById("diagramInfo").textContent.includes("UDP header carrying QUIC · 8 B"));
     headerButtons[1].click();
     check("Visuals: selecting IPv6 shows 40 bytes and its fields",/40 B.*Hop Limit/.test(document.getElementById("diagramInfo").textContent));
     await closeDiagram();
@@ -16078,6 +16105,8 @@ function startJourney(THREE, OrbitControls) {
     const fv1500df = T.renderFragmentationViz(1500, 1500, true);
     check("Theory: IPv4 1500B payload at MTU 1500 with DF is dropped",
       /Dropped/.test(fv1500df));
+    check("Theory: the last IPv4 fragment can use the full MTU",
+      /2 fragments/.test(T.renderFragmentationViz(1108, 576, false)));
     const fv576 = T.renderFragmentationViz(3000, 576, false);
     const fr576 = Array.from(fv576.matchAll(/title="Fragment \d+ of \d+, (\d+) bytes, offset (\d+)/g)).map(m => [Number(m[1]), Number(m[2])]);
     const aligned576 = fr576.length > 1 && fr576.slice(0, -1).every(x => x[0] % 8 === 0) &&
@@ -16093,6 +16122,10 @@ function startJourney(THREE, OrbitControls) {
     check("Theory: Sandbox TTL=1 skips L2 AP/switch and drops at Home router",
       /Home router \+ NAT/.test(ttl1Text) && /L2/.test(ttl1Text) && !/drops it/.test(ttl1Text.replace(/Home router \+ NAT/, "")),
       ttl1Text.slice(0, 140));
+    sbxTtlEl.value = "5"; sbxTtlEl.dispatchEvent(new Event("input", { bubbles: true }));
+    const proxyText = document.getElementById("sbxTtlViz").textContent;
+    check("Theory: TTL 1 at the proxy starts a separate origin connection",
+      proxyText.includes("Proxy ✓ (1)") && proxyText.includes("Origin ✓ (64)"));
     sbxTtlEl.value = "64"; sbxTtlEl.dispatchEvent(new Event("input", { bubbles: true }));
     const sbxWinEl = document.getElementById("sbxWin");
     sbxWinEl.value = "1"; sbxWinEl.dispatchEvent(new Event("input", { bubbles: true }));
@@ -16129,6 +16162,10 @@ function startJourney(THREE, OrbitControls) {
       retL4Fields.find(f => f.name === "Src Port")?.value === "443" &&
       retL4Fields.find(f => f.name === "Dst Port")?.value === "54392");
 
+    const dnsLength = (n, phase, field) => Number(T.pduFieldsFor(n, "dns", {phase}).fields.find(f => f.name === field).value);
+    check("Theory: DNS A answer adds a compressed 16-byte record to UDP and IPv4 lengths",
+      dnsLength(4, "A", "Length") === 46 && dnsLength(4, "F", "Length") === 62 &&
+      dnsLength(3, "A", "Total Length") === 66 && dnsLength(3, "F", "Total Length") === 82);
     const httpIpFields = T.pduFieldsFor(3, "http").fields;
     const ipBytes20 = [];
     httpIpFields.forEach(f => {

@@ -4,7 +4,10 @@ All notable changes per build phase. Each phase ships a working snapshot to `bac
 
 ---
 
-## Device cutaways and visual modes
+## Device cutaways, visual modes and networking accuracy
+
+- Update scenario metadata, transport diagrams, inspector fields and return traffic.
+- Correct DNS reply lengths, IPv4 fragment boundaries and TTL handling at the proxy.
 
 - Connect screen typing, key lights, NIC traces, router port selection and rack activity to playback.
 - Fold and unfold packet headers on five hinges. Display the active scenario's fields and byte counts in Exploded View.

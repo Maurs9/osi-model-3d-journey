@@ -163,7 +163,7 @@ Under `?test=1`, `__osiTest.visualStory()` returns actual render state for `hand
 `transport`, `routing`, `link`, `session`, `service`, `labels`, `packet` and bounded `resources`.
 Use `T.setBeat(index, milliseconds); T.step(16.7)`
 to inspect deterministic states, not sleeps. Compare storyline motion separately from camera-dependent
-annotation layout. Stepped runs include 897 desktop low-tier, 912 high-tier and 900
+annotation layout. Stepped runs include 922 desktop low-tier, 937 high-tier and 925
 mobile-profile checks. A visible tab with live frames adds one frame-time check to each.
 
 `makeEnvelope()` builds the hinged net once. `foldEnvelope()` restores the settled shell materials

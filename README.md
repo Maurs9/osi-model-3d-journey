@@ -65,7 +65,7 @@ Open **Views** below the app bar. Choose **Journey** to resume the automatic cam
 | X-Ray | Select Laptop, Router or Server to see the network controller, routing board or compute module. CPU and RAM readings are simulated. |
 | Follow Packet | Track the payload as it gains headers. Use **Jump to link** to start the transit shot. |
 | First Person | Use **Jump to link** to ride the signal along the cable. Other phases keep their teaching shots. |
-| Exploded View | Select a layer to see the header size and field names for the current scenario. Try comparing HTTP and HTTP/3. |
+| Exploded View | Select a layer to see the header size and field names for the current scenario. Try comparing HTTPS over TCP with video over QUIC. |
 | Globe | Scrub the route from New York to Bucharest and switch between London and Lisbon. Both routes and the night map are illustrative. |
 
 The two diagrams suspend the lesson while open. Press Escape or **Back to journey** to return
@@ -147,7 +147,7 @@ waits for input.
 - **JSON-LD structured data** for SEO
 - **Open Graph + Twitter Card** meta tags
 - **Inline SVG favicon + Apple touch icon + web app manifest** (PWA-installable without a service worker)
-- **897 desktop low-tier / 912 high-tier / 900 mobile-profile assertions** with stepped frames (a visible tab adds one live frame-time check) in an in-page harness, triggered by `?test=1`; the high tier adds depth/DOF checks.
+- **922 desktop low-tier / 937 high-tier / 925 mobile-profile assertions** with stepped frames (a visible tab adds one live frame-time check) in an in-page harness, triggered by `?test=1`; the high tier adds depth/DOF checks.
 
 ---
 
@@ -226,8 +226,8 @@ Open the page with `?test=1` in the URL:
 http://localhost:8765/osi-model.html?test=1
 ```
 
-Chromium with SwiftShader and stepped frames passed **897/897 desktop low-tier, 912/912
-high-tier and 900/900 mobile-profile assertions**. A visible tab with live
+Chromium with SwiftShader and stepped frames passed **922/922 desktop low-tier, 937/937
+high-tier and 925/925 mobile-profile assertions**. A visible tab with live
 `requestAnimationFrame` adds one frame-time assertion to each. Coverage includes:
 - Initial state & control wiring (~30)
 - Data integrity (every scenario × every layer, ~120)
